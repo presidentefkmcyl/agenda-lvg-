@@ -289,7 +289,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 12</span>
+ <span class="ver">Versión 13</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b>, el Apple Pencil escribe y el dedo desplaza la página. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -741,15 +741,16 @@ function setupInks(){
  ros.forEach(r=>r.disconnect());ros=[];readColors();
  main.querySelectorAll('.sec').forEach(sec=>{
   const pad=sec.querySelector('.pad'),cv=pad.querySelector('canvas'),L={pad,cv,s:sec.dataset.s,ctx:cv.getContext('2d'),W:0,H:0};
-  layers[L.s]=L;const ro=new ResizeObserver(()=>sizeLayer(L));ro.observe(pad);ros.push(ro);bindLayer(L);
+  layers[L.s]=L;const ro=new ResizeObserver(()=>{const w=L.W;sizeLayer(L);if(L.W!==w)renderStk()});ro.observe(pad);ros.push(ro);bindLayer(L);
  });
 }
 function sizeLayer(L){const r=L.pad.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;L.W=r.width;L.H=r.height;L.cv.width=Math.round(r.width*dpr);L.cv.height=Math.round(r.height*dpr);L.ctx.setTransform(dpr,0,0,dpr,0,0);drawLayer(L)}
-function drawLayer(L,extra){if(!L.W)return;L.ctx.clearRect(0,0,L.W,L.H);const a=strokesOf(L.s).concat(extra?[extra]:[]);for(const st of a)if(st.m)paintHL(L,st);for(const st of a)if(!st.m)paint(L,st,1,true)}
-function paintHL(L,st){const c=L.ctx,p=st.p,sc=L.W/2000;c.save();c.globalAlpha=.45;c.strokeStyle=colors[st.c]||HLC.hy;c.lineCap='round';c.lineJoin='round';c.lineWidth=st.w;c.beginPath();c.moveTo(p[0]*sc,p[1]/2);for(let j=3;j<p.length;j+=3)c.lineTo(p[j]*sc,p[j+1]/2);if(p.length===3)c.lineTo(p[0]*sc+.1,p[1]/2);c.stroke();c.restore()}
+function isPortrait(){return innerHeight>=innerWidth}
+function drawLayer(L,extra){if(!L.W)return;if(isPortrait()){let ch=false;for(const st of strokesOf(L.s))if(!st.W){st.W=Math.round(L.W);ch=true}if(ch&&S.d)saveInk(S.d,L.s)}L.ctx.clearRect(0,0,L.W,L.H);const a=strokesOf(L.s).concat(extra?[extra]:[]);for(const st of a)if(st.m)paintHL(L,st);for(const st of a)if(!st.m)paint(L,st,1,true)}
+function paintHL(L,st){const c=L.ctx,p=st.p,sc=(st.W||L.W)/2000;c.save();c.globalAlpha=.45;c.strokeStyle=colors[st.c]||HLC.hy;c.lineCap='round';c.lineJoin='round';c.lineWidth=st.w;c.beginPath();c.moveTo(p[0]*sc,p[1]/2);for(let j=3;j<p.length;j+=3)c.lineTo(p[j]*sc,p[j+1]/2);if(p.length===3)c.lineTo(p[0]*sc+.1,p[1]/2);c.stroke();c.restore()}
 function drawAll(){SECS.forEach(s=>layers[s]&&drawLayer(layers[s]))}
 function paint(L,st,from,done){
- const c=L.ctx,p=st.p,n=p.length/3,sc=L.W/2000;
+ const c=L.ctx,p=st.p,n=p.length/3,sc=(st.W||L.W)/2000;
  c.strokeStyle=c.fillStyle=colors[st.c]||colors.k;c.lineCap='round';c.lineJoin='round';
  const X=i=>p[i*3]*sc,Y=i=>p[i*3+1]/2,R=i=>st.w*(.45+p[i*3+2]/100*1.1);
  if(n===1){if(done){c.beginPath();c.arc(X(0),Y(0),R(0)/2+.4,0,7);c.fill()}return}
@@ -760,16 +761,16 @@ function paint(L,st,from,done){
  if(done){c.beginPath();c.moveTo((X(n-2)+X(n-1))/2,(Y(n-2)+Y(n-1))/2);c.lineTo(X(n-1),Y(n-1));c.lineWidth=R(n-1);c.stroke()}
 }
 function addPt(L,st,e){
- const r=L.cv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*2000),y=Math.round((e.clientY-r.top)*2);
+ const r=L.cv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/(st.W||r.width)*2000),y=Math.round((e.clientY-r.top)*2);
  let pr=e.pressure;if(e.pointerType!=='pen'||!pr)pr=.5;
  const p=st.p,n=p.length;if(n&&Math.abs(p[n-3]-x)+Math.abs(p[n-2]-y)<3)return;
  p.push(x,y,Math.round(pr*100));
 }
 function segD2(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));const qx=ax+t*dx-px,qy=ay+t*dy-py;return qx*qx+qy*qy}
 function erase(L,e,acc){
- const r=L.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,arr=strokesOf(L.s),sc=L.W/2000,R2=13*13;let hit=false;
+ const r=L.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,arr=strokesOf(L.s),R2=13*13;let hit=false;
  for(let i=arr.length-1;i>=0;i--){
-  const p=arr[i].p;let near=false;
+  const p=arr[i].p,sc=(arr[i].W||L.W)/2000;let near=false;
   for(let j=0;j<p.length&&!near;j+=3){const ax=p[j]*sc,ay=p[j+1]/2,bx=j+3<p.length?p[j+3]*sc:ax,by=j+3<p.length?p[j+4]/2:ay;if(segD2(x,y,ax,ay,bx,by)<R2)near=true}
   if(near){acc.push([i,arr[i]]);arr.splice(i,1);hit=true}
  }
@@ -780,7 +781,7 @@ function straight(L,st){
  const r=L.cv.getBoundingClientRect();let x0=1e9,x1=-1e9;const ys=[];
  for(let i=0;i<p.length;i+=3){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);ys.push(p[i+1])}
  ys.sort((a,b)=>a-b);let y=ys[ys.length>>1];
- const cx=r.left+(x0+x1)/2/2000*r.width,cy=r.top+y/2;
+ const cx=r.left+(x0+x1)/2/2000*(st.W||r.width),cy=r.top+y/2;
  const el=document.elementsFromPoint(cx,cy).find(e=>e.matches&&e.matches('input,textarea'));
  if(el){const b=el.getBoundingClientRect();let c;
   if(el.tagName==='TEXTAREA'){const cs=getComputedStyle(el),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.3,pt=parseFloat(cs.paddingTop)||0,top=b.top+pt-el.scrollTop;c=top+(Math.max(0,Math.floor((cy-top)/lh))+.5)*lh}
@@ -804,7 +805,7 @@ function bindLayer(L){
   }else fid=null;
   e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
   if(pref.mode==='er'){erased=[];erase(L,e,erased);return}
-  cur=pref.mode==='hl'?{c:pref.hcolor,w:18,m:1,p:[]}:{c:pref.color,w:pref.size,p:[]};addPt(L,cur,e);drawn=1;
+  cur=pref.mode==='hl'?{c:pref.hcolor,w:18,m:1,p:[],W:Math.round(L.W)}:{c:pref.color,w:pref.size,p:[],W:Math.round(L.W)};addPt(L,cur,e);drawn=1;
  });
  cv.addEventListener('pointermove',e=>{
   if(touch&&e.pointerId===touch.id){window.scrollBy(0,touch.y-e.clientY);touch.y=e.clientY;return}
@@ -959,11 +960,15 @@ function saveLib(id,src){queue('lib',()=>KV.set('lib',clone(S.lib)))}
 function renderStk(){
  if(S.view!=='d')return;
  const d=S.days[S.d]||{},list=d.k||[];
+ let ch=false;const por=isPortrait();
  main.querySelectorAll('.sec').forEach(sec=>{
-  const layer=sec.querySelector('.stk');if(!layer)return;const s=sec.dataset.s;
-  layer.innerHTML=list.map((k,i)=>k.s!==s?'':`<div class="sk${S.sel===i?' sel':''}${String(k.id).startsWith('p:')?' pi':''}" data-si="${i}" style="left:${(+k.x*100).toFixed(2)}%;top:${+k.y}px;width:${+k.z}px;--r:${+k.r||0}deg">${String(k.id).startsWith('p:')?`<div class="pn" style="--pc:${PIC[k.id.slice(2)]||PIC.amarillo}"><textarea data-pi="${i}" placeholder="Escribe aquí…" aria-label="Post-it"></textarea></div>`:artHTML(k.id)}<button class="hd del" aria-label="Quitar pegatina">×</button><span class="hd rot" aria-label="Girar y cambiar tamaño"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17L17 7M11 7h6v6"/></svg></span></div>`).join('');
+  const layer=sec.querySelector('.stk');if(!layer)return;const s=sec.dataset.s,PW=layer.getBoundingClientRect().width||1;
+  if(por)list.forEach(k=>{if(k.s===s&&!k.W){k.W=Math.round(PW);ch=true}});
+  const lx=k=>Math.round(Math.max(8,Math.min(PW-8,(+k.x)*(+k.W||PW))));
+  layer.innerHTML=list.map((k,i)=>k.s!==s?'':`<div class="sk${S.sel===i?' sel':''}${String(k.id).startsWith('p:')?' pi':''}" data-si="${i}" style="left:${lx(k)}px;top:${+k.y}px;width:${+k.z}px;--r:${+k.r||0}deg">${String(k.id).startsWith('p:')?`<div class="pn" style="--pc:${PIC[k.id.slice(2)]||PIC.amarillo}"><textarea data-pi="${i}" placeholder="Escribe aquí…" aria-label="Post-it"></textarea></div>`:artHTML(k.id)}<button class="hd del" aria-label="Quitar pegatina">×</button><span class="hd rot" aria-label="Girar y cambiar tamaño"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17L17 7M11 7h6v6"/></svg></span></div>`).join('');
   layer.querySelectorAll('textarea[data-pi]').forEach(t=>{const it=list[+t.dataset.pi];t.value=it&&it.txt||''});
  });
+ if(ch)saveDay(S.d);
  applyFonts();
 }
 function stkSave(){saveDay(S.d)}
@@ -973,7 +978,7 @@ main.addEventListener('pointerdown',e=>{
  if(S.placing&&layer){
   e.preventDefault();const pad=layer.parentNode,r=pad.getBoundingClientRect(),d=dd(S.d);d.k=d.k||[];
   const pid=S.placing,isP=pid.startsWith('p:'),z=isP?170:pid.startsWith('t:')&&LABELS[pid.slice(2)]?Math.round(labW(LABELS[pid.slice(2)])*1.1):pid.startsWith('g:')&&BIG[pid.slice(2)]?BIG[pid.slice(2)].z:76;
-  d.k.push({id:pid,f:isP?(pref.font==='pc'?'caveat':pref.font):undefined,s:pad.closest('.sec').dataset.s,x:+((e.clientX-r.left)/r.width).toFixed(4),y:Math.round(e.clientY-r.top),z,r:isP?Math.round(Math.random()*6-3):0});
+  d.k.push({id:pid,f:isP?(pref.font==='pc'?'caveat':pref.font):undefined,s:pad.closest('.sec').dataset.s,x:+((e.clientX-r.left)/r.width).toFixed(4),W:Math.round(r.width),y:Math.round(e.clientY-r.top),z,r:isP?Math.round(Math.random()*6-3):0});
   if(isP){S.placing=null;document.body.classList.remove('placing');S.sel=d.k.length-1;renderStk();stkSave();const ta=main.querySelector(`.pi[data-si="${d.k.length-1}"] textarea`);if(ta)ta.focus();return}
   S.placing=null;document.body.classList.remove('placing');S.sel=d.k.length-1;renderStk();stkSave();return;
  }
@@ -988,7 +993,7 @@ main.addEventListener('pointerdown',e=>{
  if(S.sel!==i){S.sel=i;main.querySelectorAll('.sk.sel').forEach(x=>x.classList.remove('sel'));sk.classList.add('sel')}
  const pad=sk.closest('.pad'),pr=pad.getBoundingClientRect(),rot=e.target.closest('.rot');
  const sr=sk.getBoundingClientRect(),cx=sr.left+sr.width/2,cy=sr.top+sr.height/2;
- const st={x:e.clientX,y:e.clientY,kx:k.x,ky:k.y,z:k.z,r:k.r||0,d0:Math.hypot(e.clientX-cx,e.clientY-cy)||1,a0:Math.atan2(e.clientY-cy,e.clientX-cx)};
+ const st={x:e.clientX,y:e.clientY,kx:k.x*(k.W||pr.width),ky:k.y,z:k.z,r:k.r||0,d0:Math.hypot(e.clientX-cx,e.clientY-cy)||1,a0:Math.atan2(e.clientY-cy,e.clientX-cx)};
  let moved=false;
  const mv=ev=>{
   if(ev.pointerId!==e.pointerId)return;moved=true;
@@ -997,8 +1002,8 @@ main.addEventListener('pointerdown',e=>{
    k.z=Math.round(Math.max(32,Math.min(320,st.z*dn/st.d0)));k.r=Math.round(st.r+(an-st.a0)*180/Math.PI);
    sk.style.width=k.z+'px';sk.style.setProperty('--r',k.r+'deg');
   }else{
-   k.x=+Math.max(0,Math.min(1,st.kx+(ev.clientX-st.x)/pr.width)).toFixed(4);k.y=Math.round(Math.max(0,Math.min(pr.height,st.ky+ev.clientY-st.y)));
-   sk.style.left=(k.x*100)+'%';sk.style.top=k.y+'px';
+   const px=Math.max(0,Math.min(pr.width,st.kx+ev.clientX-st.x));k.W=Math.round(pr.width);k.x=+(px/k.W).toFixed(4);k.y=Math.round(Math.max(0,Math.min(pr.height,st.ky+ev.clientY-st.y)));
+   sk.style.left=Math.round(px)+'px';sk.style.top=k.y+'px';
   }
  };
  const up=ev=>{if(ev.pointerId!==e.pointerId)return;window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);if(moved)stkSave()};
