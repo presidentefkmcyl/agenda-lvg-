@@ -250,6 +250,16 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
 .stnone{grid-column:1/-1;color:var(--mute);font-size:15px;margin:10px 4px}
 .sg .lb{grid-column:span 2;aspect-ratio:auto;min-height:56px}
 .sg.lab button>svg,.sg .lb>svg{height:auto;max-height:96px}
+.fbtn{display:inline-flex;align-items:center;white-space:nowrap}
+.fbtn span{font-size:18px!important;line-height:1!important}
+.fbtn span[data-font=pc]{font:500 15px Jost,sans-serif!important}
+.fmenu{position:fixed;z-index:60;min-width:250px;max-height:70vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -14px rgba(60,20,30,.45);padding:6px}
+.fmenu[hidden]{display:none}
+.fmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:10px 14px;border-radius:12px;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer}
+.fmenu button[aria-selected=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--gold)}
+.fmenu .fn{font-size:12px;color:var(--mute);font-family:Jost,sans-serif;font-weight:600;letter-spacing:.02em}
+.fmenu .fs{font-size:22px!important;line-height:1.2!important}
+.fmenu .fs[data-font=pc]{font:500 17px Jost,sans-serif!important}
 </style>
 </head>
 <body data-mode="kb">
@@ -289,11 +299,12 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 14</span>
+ <span class="ver">Versión 15</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b>, el Apple Pencil escribe y el dedo desplaza la página. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
 <div id="toast" role="status"></div>
+<div class="fmenu" id="fmenu" role="listbox" aria-label="Letras" hidden></div>
 <aside class="tray" id="cis" aria-label="Traer del Calendario" aria-hidden="true">
  <header><h2>Traer del Calendario</h2><button class="x" id="cix" aria-label="Cerrar">×</button></header>
  <div class="evf">
@@ -616,7 +627,8 @@ function renderDay(){
    <button class="undo" id="undo" aria-label="Deshacer trazo">${ICON.undo}</button>
    <button class="stkb" id="stkbtn">${ICON.stk}<span>Pegatinas</span></button>
    <button class="stkb" id="calbtn" type="button">${CALI}<span>Calendario</span></button>
-   <select class="lt" id="font" aria-label="Letra de la línea seleccionada y de lo próximo que escribas">${Object.keys(FONTS).map(f=>`<option value="${f}"${pref.font===f?' selected':''}>Letra: ${FONTS[f]}</option>`).join('')}</select>
+   <button type="button" class="lt fbtn" id="fbtn" aria-haspopup="listbox" aria-label="Letra de la línea seleccionada y de lo próximo que escribas"><span id="fbl" data-font="${pref.font}">Letra: ${FONTS[pref.font]||FONTS.pc}</span></button>
+   <select class="lt" id="font" hidden aria-label="Letra de la línea seleccionada y de lo próximo que escribas">${Object.keys(FONTS).map(f=>`<option value="${f}"${pref.font===f?' selected':''}>Letra: ${FONTS[f]}</option>`).join('')}</select>
    <button class="cvb" id="conv" hidden>${ICON.cv}<span>Pasar a letra</span></button>
   </div>
  </div>
@@ -727,7 +739,14 @@ main.addEventListener('change',e=>{
  if(el.type!=='checkbox'||S.view!=='d')return;
  const d=dd(S.d),i=+el.dataset.ti;fillT(d,i);d.t[i].d=el.checked;el.parentNode.classList.toggle('done',el.checked);saveDay(S.d);
 });
-main.addEventListener('focusin',e=>{const key=fkey(e.target);if(!key)return;lastKey=key;const sel=$('#font');if(sel){sel.value=e.target.value?getF(key):pref.font}});
+main.addEventListener('focusin',e=>{const key=fkey(e.target);if(!key)return;lastKey=key;const sel=$('#font');if(sel){sel.value=e.target.value?getF(key):pref.font;syncF()}});
+function syncF(){const sel=$('#font'),l=$('#fbl');if(!sel||!l)return;l.dataset.font=sel.value;l.textContent='Letra: '+(FONTS[sel.value]||'')}
+const fmenu=document.getElementById('fmenu');
+function openFM(btn){const sel=$('#font');fmenu.innerHTML=Object.keys(FONTS).map(f=>`<button type="button" role="option" data-fopt="${f}" aria-selected="${sel.value===f}"><span class="fn">${FONTS[f]}</span><span class="fs" data-font="${f}">Hoy toca gym con Ana</span></button>`).join('');fmenu.hidden=false;const r=btn.getBoundingClientRect(),mh=fmenu.offsetHeight,mw=fmenu.offsetWidth;let top=r.bottom+6;if(top+mh>innerHeight-8)top=Math.max(8,r.top-6-mh);fmenu.style.top=top+'px';fmenu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left))+'px'}
+function closeFM(){fmenu.hidden=true}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#fbtn,#fmenu')){e.preventDefault();return}if(!fmenu.hidden)closeFM()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('#fbtn');if(b){fmenu.hidden?openFM(b):closeFM();return}const o=e.target.closest('[data-fopt]');if(o){const sel=$('#font');sel.value=o.dataset.fopt;closeFM();sel.dispatchEvent(new Event('change',{bubbles:true}));syncF()}});
+window.addEventListener('hashchange',closeFM);window.addEventListener('resize',closeFM);
 main.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||!(e.target.dataset.h||e.target.classList.contains('tx')))return;
  e.preventDefault();const all=[...main.querySelectorAll(e.target.dataset.h?'input[data-h]':'.td .tx')],i=all.indexOf(e.target);
