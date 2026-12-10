@@ -289,7 +289,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 13</span>
+ <span class="ver">Versión 14</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b>, el Apple Pencil escribe y el dedo desplaza la página. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -609,7 +609,7 @@ function renderDay(){
  <div class="dhead">
   <div><p class="dw">${cap(DIA[dow(dt)])}</p><h2>${dt.getDate()} de ${MES[dt.getMonth()]}</h2>${hn?`<p class="dh">Festivo · ${hn}</p>`:''}</div>
   <div class="tools" role="toolbar" aria-label="Herramientas de escritura">
-   <div class="seg mode">${[['kb','Teclado'],['pen','Lápiz'],['hl','Subrayador'],['er','Goma']].map(([v,l])=>`<button data-mode="${v}" aria-label="${l}">${ICON[v]}<span>${l}</span></button>`).join('')}</div>
+   <div class="seg mode">${[['kb','Teclado'],['sc','Pencil a letra'],['pen','Lápiz'],['hl','Subrayador'],['er','Goma']].map(([v,l])=>`<button data-mode="${v}" aria-label="${l}">${ICON[v==='sc'?'cv':v]}<span>${l}</span></button>`).join('')}</div>
    <div class="sw ink">${Object.keys(INK).map(c=>`<button class="dot" data-color="${c}" style="--c:var(${INK[c]})" aria-label="Tinta ${INKN[c]}"></button>`).join('')}</div>
    <div class="sw hl">${Object.keys(HLC).map(c=>`<button class="dot hlc" data-hcolor="${c}" style="--c:${HLC[c]}" aria-label="Subrayador ${HLN[c]}"></button>`).join('')}</div>
    <div class="seg sz">${[[1.2,6,'Fino'],[2,9,'Medio'],[3.4,13,'Grueso']].map(([v,px,l])=>`<button data-size="${v}" aria-label="Trazo ${l}"><i style="width:${px}px;height:${px}px"></i></button>`).join('')}</div>
@@ -691,7 +691,8 @@ main.addEventListener('click',e=>{
  const t=e.target.closest('[data-k],[data-m],[data-mode],[data-color],[data-hcolor],[data-size],#undo,#more,#stkbtn,#conv');if(!t)return;
  if(t.dataset.k)return gDay(t.dataset.k);
  if(t.dataset.m)return gMonth(S.y,+t.dataset.m);
- if(t.dataset.mode){pref.mode=t.dataset.mode;savePref();if(pref.mode!=='kb'&&document.activeElement)document.activeElement.blur();applyTools();return}
+ if(t.dataset.mode==='sc'){pref.mode='kb';pref.sc=1;savePref();applyTools();toast('Escribe con el Pencil encima de una línea: se pasa a la letra elegida');return}
+ if(t.dataset.mode){pref.sc=0;pref.mode=t.dataset.mode;savePref();if(pref.mode!=='kb'&&document.activeElement)document.activeElement.blur();applyTools();return}
  if(t.dataset.color){pref.color=t.dataset.color;if(pref.mode!=='pen')pref.mode='pen';savePref();applyTools();return}
  if(t.dataset.size){pref.size=+t.dataset.size;if(pref.mode!=='pen')pref.mode='pen';savePref();applyTools();return}
  if(t.id==='undo')return undo();
@@ -702,7 +703,7 @@ main.addEventListener('click',e=>{
 });
 function applyTools(){
  document.body.dataset.mode=pref.mode;
- main.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===pref.mode));
+ main.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==='sc'?(pref.mode==='kb'&&!!pref.sc):(b.dataset.mode===pref.mode&&!(b.dataset.mode==='kb'&&pref.sc))));
  main.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.color===pref.color));
  main.querySelectorAll('[data-hcolor]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hcolor===pref.hcolor));
  main.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===pref.size));
@@ -712,7 +713,7 @@ function applyTools(){
 function fillT(d,i){while(d.t.length<=i)d.t.push({x:'',d:false})}
 main.addEventListener('input',e=>{
  const el=e.target;if(S.view!=='d')return;const k=S.d,d=dd(k);
- {const key=fkey(el);if(key&&key[0]!=='p'&&el.value&&getF(key)==='pc'&&pref.font!=='pc'&&el.value.length<=2){setF(key,pref.font);applyFonts()}}
+ {const key=fkey(el);if(key&&key[0]!=='p'&&el.value&&getF(key)==='pc'&&pref.font!=='pc'&&!el._had){setF(key,pref.font);applyFonts()}}
  if(el.dataset.h){if(el.value)d.h[el.dataset.h]=el.value;else delete d.h[el.dataset.h]}
  else if(el.classList.contains('tx')){const i=+el.dataset.ti;fillT(d,i);d.t[i].x=el.value}
  else if(el.id==='free')d.f=el.value;
@@ -972,6 +973,7 @@ function renderStk(){
  applyFonts();
 }
 function stkSave(){saveDay(S.d)}
+main.addEventListener('beforeinput',e=>{const t=e.target;if(t&&'value' in t)t._had=!!t.value},true);
 main.addEventListener('pointerdown',e=>{
  if(S.view!=='d')return;
  const layer=e.target.closest('.stk');
