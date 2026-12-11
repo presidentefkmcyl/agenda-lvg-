@@ -151,9 +151,9 @@ body.placing .pad canvas{pointer-events:none!important}
 .card h3 small{font:500 13px Jost,sans-serif;color:var(--mute)}
 .pad{position:relative}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body[data-mode=pen] .pad canvas,body[data-mode=er] .pad canvas{pointer-events:auto;touch-action:none;cursor:crosshair}
+body[data-mode=pen] .pad canvas,body[data-mode=dr] .pad canvas,body[data-mode=er] .pad canvas{pointer-events:auto;touch-action:none;cursor:crosshair}
 body[data-mode=er] .pad canvas{cursor:cell}
-body[data-mode=pen] .card,body[data-mode=er] .card{box-shadow:0 0 0 1.5px var(--gold),var(--sh)}
+body[data-mode=pen] .card,body[data-mode=dr] .card,body[data-mode=er] .card{box-shadow:0 0 0 1.5px var(--gold),var(--sh)}
 .hr{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
 .hr .ln{flex:1;display:flex;flex-direction:column}
 .hr .ln input{flex:none;height:44px}
@@ -299,7 +299,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 16</span>
+ <span class="ver">Versión 17</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b>, el Apple Pencil escribe y el dedo desplaza la página. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -669,7 +669,7 @@ function renderDay(){
  <div class="dhead">
   <div><p class="dw">${cap(DIA[dow(dt)])}</p><h2>${dt.getDate()} de ${MES[dt.getMonth()]}</h2>${hn?`<p class="dh">Festivo · ${hn}</p>`:''}</div>
   <div class="tools" role="toolbar" aria-label="Herramientas de escritura">
-   <div class="seg mode">${[['kb','Teclado'],['sc','Pencil a letra'],['pen','Lápiz'],['hl','Subrayador'],['er','Goma']].map(([v,l])=>`<button data-mode="${v}" aria-label="${l}">${ICON[v==='sc'?'cv':v]}<span>${l}</span></button>`).join('')}</div>
+   <div class="seg mode">${[['kb','Teclado'],['sc','Pencil a letra'],['pen','Lápiz'],['dr','Dibujo a pegatina'],['hl','Subrayador'],['er','Goma']].map(([v,l])=>`<button data-mode="${v}" aria-label="${l}">${ICON[v==='sc'?'cv':v==='dr'?'stk':v]}<span>${l}</span></button>`).join('')}</div>
    <div class="sw ink">${Object.keys(INK).map(c=>`<button class="dot" data-color="${c}" style="--c:var(${INK[c]})" aria-label="Tinta ${INKN[c]}"></button>`).join('')}</div>
    <div class="sw hl">${Object.keys(HLC).map(c=>`<button class="dot hlc" data-hcolor="${c}" style="--c:${HLC[c]}" aria-label="Subrayador ${HLN[c]}"></button>`).join('')}</div>
    <div class="seg sz">${[[1.2,6,'Fino'],[2,9,'Medio'],[3.4,13,'Grueso']].map(([v,px,l])=>`<button data-size="${v}" aria-label="Trazo ${l}"><i style="width:${px}px;height:${px}px"></i></button>`).join('')}</div>
@@ -754,8 +754,8 @@ main.addEventListener('click',e=>{
  if(t.dataset.m)return gMonth(S.y,+t.dataset.m);
  if(t.dataset.mode==='sc'){pref.mode='kb';pref.sc=1;savePref();applyTools();toast('Escribe con el Pencil encima de una línea: se pasa a la letra elegida');return}
  if(t.dataset.mode){pref.sc=0;pref.mode=t.dataset.mode;savePref();if(pref.mode!=='kb'&&document.activeElement)document.activeElement.blur();applyTools();return}
- if(t.dataset.color){pref.color=t.dataset.color;if(pref.mode!=='pen')pref.mode='pen';savePref();applyTools();return}
- if(t.dataset.size){pref.size=+t.dataset.size;if(pref.mode!=='pen')pref.mode='pen';savePref();applyTools();return}
+ if(t.dataset.color){pref.color=t.dataset.color;if(pref.mode!=='pen'&&pref.mode!=='dr')pref.mode='pen';savePref();applyTools();return}
+ if(t.dataset.size){pref.size=+t.dataset.size;if(pref.mode!=='pen'&&pref.mode!=='dr')pref.mode='pen';savePref();applyTools();return}
  if(t.id==='undo')return undo();
  if(t.id==='stkbtn')return openTray();
  if(t.id==='conv')return convert(t);
@@ -860,6 +860,20 @@ function straight(L,st){
  if(x1-x0<8)x1=x0+8;
  return Object.assign({},st,{p:[x0,y,50,x1,y,50]});
 }
+let drT=null,drL=null;
+function finishDraw(L){
+ clearTimeout(drT);drL=null;const arr=strokesOf(L.s),ds=arr.filter(st=>st.dr);if(!ds.length||!L.W)return;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const st of ds){const sc=(st.W||L.W)/2000,m=st.w*2+4;for(let j=0;j<st.p.length;j+=3){const x=st.p[j]*sc,y=st.p[j+1]/2;x0=Math.min(x0,x-m);x1=Math.max(x1,x+m);y0=Math.min(y0,y-m);y1=Math.max(y1,y+m)}}
+ const bw=Math.max(8,x1-x0),bh=Math.max(8,y1-y0);let src='';
+ for(const k of [3,2,1.4,1]){const c=document.createElement('canvas');c.width=Math.ceil(bw*k);c.height=Math.ceil(bh*k);const x=c.getContext('2d');x.scale(k,k);x.translate(-x0,-y0);const fake={ctx:x,W:L.W,H:L.H};for(const st of ds)paint(fake,st,1,true);src=c.toDataURL('image/png');if(src.length<=200000)break}
+ const id='c:'+Date.now().toString(36);S.lib[id]=src;saveLib(id,src);
+ for(let i=arr.length-1;i>=0;i--)if(arr[i].dr)arr.splice(i,1);
+ S.undo=S.undo.filter(o=>!(o.add&&o.add.dr));
+ const d=dd(S.d);d.k=d.k||[];d.k.push({id,s:L.s,x:+(((x0+x1)/2)/L.W).toFixed(4),W:Math.round(L.W),y:Math.round((y0+y1)/2),z:Math.round(Math.max(40,Math.min(320,bw))),r:0});
+ drawLayer(L);saveInk(S.d,L.s);renderStk();saveDay(S.d);
+ toast('¡Hecho pegatina! Para moverla o cambiar su tamaño, pulsa Teclado y tócala');
+}
 function bindLayer(L){
  const cv=L.cv;let cur=null,touch=null,erased=null,drawn=0,fid=null;
  cv.addEventListener('pointerdown',e=>{
@@ -874,7 +888,7 @@ function bindLayer(L){
   }else fid=null;
   e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
   if(pref.mode==='er'){erased=[];erase(L,e,erased);return}
-  cur=pref.mode==='hl'?{c:pref.hcolor,w:18,m:1,p:[],W:Math.round(L.W)}:{c:pref.color,w:pref.size,p:[],W:Math.round(L.W)};addPt(L,cur,e);drawn=1;
+  cur=pref.mode==='hl'?{c:pref.hcolor,w:18,m:1,p:[],W:Math.round(L.W)}:{c:pref.color,w:pref.size,p:[],W:Math.round(L.W),dr:pref.mode==='dr'?1:undefined};if(pref.mode==='dr'){clearTimeout(drT);if(drL&&drL!==L)finishDraw(drL)}addPt(L,cur,e);drawn=1;
  });
  cv.addEventListener('pointermove',e=>{
   if(touch&&e.pointerId===touch.id){window.scrollBy(0,touch.y-e.clientY);touch.y=e.clientY;return}
@@ -890,6 +904,7 @@ function bindLayer(L){
   if(erased){if(erased.length){S.undo.push({s:L.s,del:erased});saveInk(S.d,L.s)}erased=null;return}
   if(!cur)return;let st=cur;cur=null;if(st.m&&st.p.length)st.p=straight(L,st).p;
   if(st.p.length){strokesOf(L.s).push(st);S.undo.push({s:L.s,add:st});drawLayer(L);saveInk(S.d,L.s)}
+  if(st.dr){drL=L;clearTimeout(drT);drT=setTimeout(()=>finishDraw(L),1400)}
  };
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('touchstart',e=>{if(pref.mode!=='kb'&&(!pref.pen&&e.touches.length===1||[...e.touches].some(t=>t.touchType==='stylus')))e.preventDefault()},{passive:false});
