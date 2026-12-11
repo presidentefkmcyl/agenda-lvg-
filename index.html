@@ -261,6 +261,11 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
 .fmenu .fs{font-size:22px!important;line-height:1.2!important}
 .fmenu .fs[data-font=pc]{font:500 17px Jost,sans-serif!important}
 .sk.ln>svg{filter:none}
+.dhead{display:contents}
+.dhead>div:first-child{margin-bottom:8px}
+.day>.dhead .tools,.dhead .tools{position:sticky;top:var(--toph,64px);z-index:15;background:var(--bg);margin:0 calc(-1*max(16px,env(safe-area-inset-left))) 14px;padding:8px max(16px,env(safe-area-inset-left));border-bottom:1px solid transparent;transition:border-color .2s}
+.tools.stuck{border-bottom-color:var(--line);box-shadow:0 8px 14px -12px rgba(60,20,30,.35)}
+@media (max-width:600px){.dhead .tools{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px}.dhead .tools::-webkit-scrollbar{display:none}.dhead .tools>*{flex:none}}
 </style>
 </head>
 <body data-mode="kb">
@@ -300,7 +305,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 20</span>
+ <span class="ver">Versión 21</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b>, el Apple Pencil escribe y el dedo desplaza la página. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -916,6 +921,8 @@ const LNA={
  bubble:'<path d="M12 10h76a6 6 0 0 1 6 6v42a6 6 0 0 1-6 6H42L22 86l4-22H12a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z"/>'
 };
 function lnSvg(id){const p=String(id).split(':'),sh=p[1],c=INK[p[2]]||'--ink',w=+p[3]||2,a=Math.max(.25,Math.min(4,+p[4]||1));if(!LNA[sh])return '';return `<svg viewBox="-4 -4 108 ${(100*a+8).toFixed(1)}" aria-hidden="true"><g transform="scale(1 ${a.toFixed(3)})" style="fill:none;stroke:var(${c});stroke-width:${w}px;stroke-linecap:round;stroke-linejoin:round" vector-effect="non-scaling-stroke">${LNA[sh].replace(/<(path|circle|ellipse|rect)/g,'<$1 vector-effect="non-scaling-stroke"')}</g></svg>`}
+(function(){const setH=()=>{const t=document.querySelector('.top');if(t)document.documentElement.style.setProperty('--toph',t.offsetHeight+'px')};setH();addEventListener('resize',setH);if(window.ResizeObserver){const t=document.querySelector('.top');if(t)new ResizeObserver(setH).observe(t)}
+ addEventListener('scroll',()=>{const tl=document.querySelector('.dhead .tools');if(!tl)return;const top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--toph'))||0;tl.classList.toggle('stuck',tl.getBoundingClientRect().top<=top+1&&scrollY>40)},{passive:true});})();
 let drT=null,drL=null;
 function eraseStk(L,e){for(const el of L.pad.querySelectorAll('.stk .sk')){const r=el.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const i=+el.dataset.si,d=dd(S.d);if(!d.k||!d.k[i])return false;const it=d.k.splice(i,1)[0];S.undo.push({stkdel:it,i});S.sel=null;renderStk();saveDay(S.d);return true}}return false}
 function finishDraw(L){
