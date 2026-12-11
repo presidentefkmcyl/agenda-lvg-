@@ -299,7 +299,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 18</span>
+ <span class="ver">Versión 19</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b>, el Apple Pencil escribe y el dedo desplaza la página. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -885,6 +885,7 @@ const PDT=(()=>{const T=[],add=(name,pts)=>T.push({name,P:pdNorm(pts)});
 function pdRecognize(strokes){const pts=[];strokes.forEach((st,k)=>{const sc=(st.W||1000)/2000;for(let j=0;j<st.p.length;j+=3)pts.push({x:st.p[j]*sc,y:st.p[j+1]/2,id:k})});if(pts.length<6)return null;const A=pdNorm(pts);if(!A)return null;let best=null,bd=1e9;for(const t of PDT){const d=pdMatch(A,t.P);if(d<bd){bd=d;best=t.name}}return {name:best,d:bd}}
 const PDMAP={heart:['heart','corazón'],star:['star','estrella'],check:['check','tic'],moon:['moon','luna']};
 let drT=null,drL=null;
+function eraseStk(L,e){for(const el of L.pad.querySelectorAll('.stk .sk')){const r=el.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const i=+el.dataset.si,d=dd(S.d);if(!d.k||!d.k[i])return false;const it=d.k.splice(i,1)[0];S.undo.push({stkdel:it,i});S.sel=null;renderStk();saveDay(S.d);return true}}return false}
 function finishDraw(L){
  clearTimeout(drT);drL=null;const arr=strokesOf(L.s),ds=arr.filter(st=>st.dr);if(!ds.length||!L.W)return;
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
@@ -920,14 +921,14 @@ function bindLayer(L){
    fid=e.pointerId;
   }else fid=null;
   e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
-  if(pref.mode==='er'){erased=[];erase(L,e,erased);return}
+  if(pref.mode==='er'){erased=[];if(eraseStk(L,e))return;erase(L,e,erased);return}
   cur=pref.mode==='hl'?{c:pref.hcolor,w:18,m:1,p:[],W:Math.round(L.W)}:{c:pref.color,w:pref.size,p:[],W:Math.round(L.W),dr:pref.mode==='dr'?1:undefined};if(pref.mode==='dr'){clearTimeout(drT);if(drL&&drL!==L)finishDraw(drL)}addPt(L,cur,e);drawn=1;
  });
  cv.addEventListener('pointermove',e=>{
   if(touch&&e.pointerId===touch.id){window.scrollBy(0,touch.y-e.clientY);touch.y=e.clientY;return}
   if(fid!==null&&e.pointerId!==fid)return;
   const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
-  if(erased){evs.forEach(ev=>erase(L,ev,erased));return}
+  if(erased){if(eraseStk(L,e))return;evs.forEach(ev=>erase(L,ev,erased));return}
   if(!cur)return;e.preventDefault();
   evs.forEach(ev=>addPt(L,cur,ev));if(cur.m)drawLayer(L,straight(L,cur));else paint(L,cur,drawn,false);drawn=cur.p.length/3;
  });
@@ -944,6 +945,7 @@ function bindLayer(L){
 }
 function undo(){
  const op=S.undo.pop();if(!op)return toast('No hay nada que deshacer');
+ if(op.stkdel){const d=dd(S.d);d.k=d.k||[];d.k.splice(Math.min(op.i,d.k.length),0,op.stkdel);renderStk();saveDay(S.d);return}
  if(op.conv){S.ink[S.d]=op.conv.ink;S.days[S.d]=op.conv.day;fillDay();drawAll();SECS.forEach(x=>saveInk(S.d,x));toast('Conversión deshecha');return}
  const arr=strokesOf(op.s);
  if(op.add){const i=arr.lastIndexOf(op.add);if(i>=0)arr.splice(i,1)}
