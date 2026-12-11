@@ -290,6 +290,11 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
 .c.cy-pp,.c.cy-pps{box-shadow:inset 0 0 0 1.5px rgba(214,51,108,.7)}
 .c.cy-ov{box-shadow:inset 0 0 0 1.5px var(--gold)}
 .box .cym:not(.cy-ov){width:14px;height:14px}
+.moonw{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:-3px;color:var(--mut,#7a6670);font-size:.95em}
+.moon{width:18px;height:18px}.moon .md{fill:rgba(60,20,30,.13)}.moon .ml{fill:#f3e2ad}.moon .mo{fill:none;stroke:var(--gold);stroke-width:1.2}
+.astro{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:6px 0 0;color:#6b5320;max-width:52ch}
+.astro svg{flex:none;width:14px;height:14px;fill:var(--gold);margin-top:2px}
+.box .asm{position:absolute;top:7px;right:24px;width:11px;height:11px}.box .asm svg{width:100%;height:100%;fill:var(--gold)}
 </style>
 </head>
 <body data-mode="kb">
@@ -329,7 +334,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 26</span>
+ <span class="ver">Versión 27</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -709,7 +714,58 @@ function cycSet(k,on){
  else toast('Inicio de regla quitado');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cyc]');if(!b||!S.d)return;cycSet(S.d,b.dataset.cyc==='add')});
+/* ---------- fase lunar (Meeus) ---------- */
+const MOONEV=(()=>{const R=Math.PI/180,s=x=>Math.sin(x*R),c=x=>Math.cos(x*R),out=[];
+ for(let k0=332;k0<=350;k0++)for(const q of [0,.25,.5,.75]){const k=k0+q,T=k/1236.85;
+  let J=2451550.09766+29.530588861*k+0.00015437*T*T-0.00000015*T**3+0.00000000073*T**4;
+  const E=1-0.002516*T-0.0000074*T*T,M=2.5534+29.1053567*k-0.0000014*T*T,Mp=201.5643+385.81693528*k+0.0107582*T*T+0.00001238*T**3,F=160.7108+390.67050284*k-0.0016118*T*T-0.00000227*T**3,O=124.7746-1.56375588*k+0.0020672*T*T;
+  if(q===0||q===.5){const a=q?[-0.40614,0.17302,0.01614,0.01043,0.00734,-0.00515,0.00209]:[-0.4072,0.17241,0.01608,0.01039,0.00739,-0.00514,0.00208];
+   J+=a[0]*s(Mp)+a[1]*E*s(M)+a[2]*s(2*Mp)+a[3]*s(2*F)+a[4]*E*s(Mp-M)+a[5]*E*s(Mp+M)+a[6]*E*E*s(2*M)-0.00111*s(Mp-2*F)-0.00057*s(Mp+2*F)+0.00056*E*s(2*Mp+M)-0.00042*s(3*Mp)+0.00042*E*s(M+2*F)+0.00038*E*s(M-2*F)-0.00024*E*s(2*Mp-M)-0.00017*s(O)}
+  else{J+=-0.62801*s(Mp)+0.17172*E*s(M)-0.01183*E*s(Mp+M)+0.00862*s(2*Mp)+0.00804*s(2*F)+0.00454*E*s(Mp-M)+0.00204*E*E*s(2*M)-0.0018*s(Mp-2*F)-0.0007*s(Mp+2*F)-0.0004*s(3*Mp)-0.00034*E*s(2*Mp-M)+0.00032*E*s(M+2*F)+0.00032*E*s(M-2*F)-0.00028*E*E*s(Mp+2*M)+0.00027*E*s(2*Mp+M)-0.00017*s(O);
+   const W=0.00306-0.00038*E*c(M)+0.00026*c(Mp)-0.00002*c(Mp-M)+0.00002*c(Mp+M)+0.00002*c(2*F);J+=q===.25?W:-W}
+  out.push([(J-2440587.5)*864e5-69e3,q])}
+ return out.sort((a,b)=>a[0]-b[0])})();
+const MOONN=['Luna nueva','Cuarto creciente','Luna llena','Cuarto menguante'],MOONI=['Luna creciente','Gibosa creciente','Gibosa menguante','Luna menguante'];
+function moonOf(k){const d=P(k),t0=d.getTime(),t1=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),tm=(t0+t1)/2;
+ const ev=MOONEV.find(e=>e[0]>=t0&&e[0]<t1);if(ev)return {p:ev[1],n:MOONN[ev[1]*4]};
+ const i=MOONEV.findIndex(e=>e[0]>tm);if(i<1)return null;const a=MOONEV[i-1],b=MOONEV[i];
+ return {p:(a[1]+.25*(tm-a[0])/(b[0]-a[0]))%1,n:MOONI[a[1]*4]}}
+function moonSvg(p){const r=9,cx=12,k=Math.cos(2*Math.PI*p),rx=Math.abs(k*r).toFixed(2),wax=p<.5,
+ lit=p<.02||p>.98?'':`M${cx} 3A${r} ${r} 0 0 ${wax?1:0} ${cx} 21A${rx} ${r} 0 0 ${wax?(k>0?0:1):(k>0?1:0)} ${cx} 3Z`;
+ return `<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" class="md"/>${p>.48&&p<.52?'<circle cx="12" cy="12" r="9" class="ml"/>':lit?`<path d="${lit}" class="ml"/>`:''}<circle cx="12" cy="12" r="9" class="mo"/></svg>`}
+function moonHTML(k){const m=moonOf(k);return m?`<span class="moonw" title="${m.n}">${moonSvg(m.p)}<span>${m.n}</span></span>`:''}
+const ASTRO={
+'2026-11-17':'Leónidas: lluvia de estrellas, mejor de madrugada',
+'2026-12-14':'Gemínidas: la mejor lluvia de estrellas del año (noche del 13 al 14)',
+'2026-12-21':'Solsticio de invierno: la noche más larga del año',
+'2026-12-22':'Úrsidas: lluvia de estrellas',
+'2026-12-24':'Superluna: luna llena más cerca de la Tierra',
+'2027-01-04':'Cuadrántidas: lluvia de estrellas (noche del 3 al 4)',
+'2027-01-22':'Superluna: luna llena más cerca de la Tierra',
+'2027-02-11':'Júpiter en oposición: más brillante, se ve toda la noche',
+'2027-02-20':'Marte en oposición y más cerca de la Tierra · Superluna · Eclipse penumbral de Luna esa noche (muy sutil)',
+'2027-03-20':'Equinoccio de primavera',
+'2027-03-31':'Marte junto a Júpiter en el cielo',
+'2027-04-23':'Líridas: lluvia de estrellas (noche del 22 al 23)',
+'2027-05-06':'Eta Acuáridas: lluvia de estrellas antes del amanecer',
+'2027-06-21':'Solsticio de verano: el día más largo del año',
+'2027-07-31':'Delta Acuáridas: lluvia de estrellas',
+'2027-08-02':'Eclipse total de Sol: total en el sur de España y parcial en el resto, por la mañana. Usa gafas de eclipse',
+'2027-08-13':'Perseidas: lluvia de estrellas (noches del 12 y 13)',
+'2027-09-23':'Equinoccio de otoño',
+'2027-09-28':'Neptuno en oposición (con telescopio)',
+'2027-10-09':'Dracónidas: lluvia de estrellas al anochecer',
+'2027-10-18':'Saturno en oposición: se ven sus anillos con telescopio, toda la noche',
+'2027-10-22':'Oriónidas: lluvia de estrellas',
+'2027-11-18':'Leónidas: lluvia de estrellas, mejor de madrugada',
+'2027-11-25':'Venus junto a Marte en el cielo',
+'2027-11-30':'Urano en oposición (con prismáticos)',
+'2027-12-14':'Gemínidas: la mejor lluvia de estrellas del año (noche del 13 al 14)',
+'2027-12-22':'Solsticio de invierno: la noche más larga del año',
+'2027-12-23':'Úrsidas: lluvia de estrellas'};
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>';
 function renderYear(){
+
  const y=S.y,hs=hol(y),tk=todayK();let out='';
  for(let m=(y===2026?10:0);m<12;m++){
   const off=dow(new Date(y,m,1)),n=new Date(y,m+1,0).getDate();let c='';
@@ -734,7 +790,7 @@ function renderMonth(){
  const y=S.y,m=S.m,tk=todayK(),off=dow(new Date(y,m,1)),n=new Date(y,m+1,0).getDate(),total=Math.ceil((off+n)/7)*7;let c='';
  for(let i=0;i<total;i++){
   const dt=new Date(y,m,1-off+i),k=KD(dt),out=dt.getMonth()!==m,w=i%7,hn=hol(dt.getFullYear())[k];
-  c+=`<button class="box${out?' out':''}${w>4?' we':''}${hn?' hol':''}${k===tk?' now':''}${has(k)?' has':''}${cycMap()[k]==='fe'?' cy-fe':''}" data-k="${k}" aria-label="${dt.getDate()} de ${MES[dt.getMonth()]}"><span class="bn">${dt.getDate()}</span>${(t=>t&&t!=='fe'?`<span class="cym cy-${t}">${t==='ov'?'':DROP}</span>`:'')(cycMap()[k])}${hn?`<span class="hn">${hn}</span>`:''}<span class="pv">${preview(k)}</span>${inkCount(S.days[k])?PENMARK:''}</button>`;
+  c+=`<button class="box${out?' out':''}${w>4?' we':''}${hn?' hol':''}${k===tk?' now':''}${has(k)?' has':''}${cycMap()[k]==='fe'?' cy-fe':''}" data-k="${k}" aria-label="${dt.getDate()} de ${MES[dt.getMonth()]}"><span class="bn">${dt.getDate()}</span>${ASTRO[k]?`<span class="asm" title="${ASTRO[k]}">${STAR}</span>`:''}${(t=>t&&t!=='fe'?`<span class="cym cy-${t}">${t==='ov'?'':DROP}</span>`:'')(cycMap()[k])}${hn?`<span class="hn">${hn}</span>`:''}<span class="pv">${preview(k)}</span>${inkCount(S.days[k])?PENMARK:''}</button>`;
  }
  main.innerHTML=`<section class="month view"><div class="mh">${DIA.map(d=>`<span>${cap(d).slice(0,3)}</span>`).join('')}</div><div class="mg">${c}</div></section>`;
 }
@@ -742,7 +798,7 @@ function renderDay(){
  const k=S.d,dt=P(k),hn=hol(dt.getFullYear())[k],d=S.days[k]||{},tn=Math.max(TODO_MIN,(d.t||[]).length);
  main.innerHTML=`<section class="day view">
  <div class="dhead">
-  <div><p class="dw">${cap(DIA[dow(dt)])}</p><h2>${dt.getDate()} de ${MES[dt.getMonth()]}</h2>${hn?`<p class="dh">Festivo · ${hn}</p>`:''}<div class="cycw">${cycHTML(k)}</div></div>
+  <div><p class="dw">${cap(DIA[dow(dt)])}${moonHTML(k)}</p><h2>${dt.getDate()} de ${MES[dt.getMonth()]}</h2>${hn?`<p class="dh">Festivo · ${hn}</p>`:''}${ASTRO[k]?`<p class="astro">${STAR}<span>${ASTRO[k]}</span></p>`:''}<div class="cycw">${cycHTML(k)}</div></div>
   <div class="tools" role="toolbar" aria-label="Herramientas de escritura">
    <div class="seg mode">${[['kb','Teclado'],['sc','Pencil a letra'],['pen','Lápiz'],['dr','Dibujo limpio'],['hl','Subrayador'],['er','Goma']].map(([v,l])=>`<button data-mode="${v}" aria-label="${l}">${ICON[v==='sc'?'cv':v==='dr'?'stk':v]}<span>${l}</span></button>`).join('')}</div>
    <div class="sw ink">${Object.keys(INK).map(c=>`<button class="dot" data-color="${c}" style="--c:var(${INK[c]})" aria-label="Tinta ${INKN[c]}"></button>`).join('')}</div>
