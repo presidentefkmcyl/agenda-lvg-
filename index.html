@@ -299,7 +299,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 17</span>
+ <span class="ver">Versión 18</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b>, el Apple Pencil escribe y el dedo desplaza la página. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -860,12 +860,45 @@ function straight(L,st){
  if(x1-x0<8)x1=x0+8;
  return Object.assign({},st,{p:[x0,y,50,x1,y,50]});
 }
+const PDN=40;
+function pdLen(P){let d=0;for(let i=1;i<P.length;i++)if(P[i].id===P[i-1].id)d+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);return d}
+function pdRes(pts,n){const P=pts.map(p=>({...p})),I=pdLen(P)/(n-1);if(!I)return null;let D=0;const out=[{...P[0]}];
+ for(let i=1;i<P.length;i++){if(P[i].id!==P[i-1].id)continue;const d=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);if(D+d>=I&&d>0){const t=(I-D)/d,q={x:P[i-1].x+t*(P[i].x-P[i-1].x),y:P[i-1].y+t*(P[i].y-P[i-1].y),id:P[i].id};out.push(q);P.splice(i,0,q);D=0}else D+=d}
+ while(out.length<n)out.push({...P[P.length-1]});return out.slice(0,n)}
+function pdNorm(pts){const P=pdRes(pts,PDN);if(!P)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}const s=Math.max(x1-x0,y1-y0)||1;let cx=0,cy=0;P.forEach(p=>{p.x=(p.x-x0)/s;p.y=(p.y-y0)/s;cx+=p.x;cy+=p.y});cx/=PDN;cy/=PDN;P.forEach(p=>{p.x-=cx;p.y-=cy});return P}
+function pdCloud(A,B,st){const m=new Array(PDN).fill(false);let sum=0,i=st;do{let mn=1e9,idx=-1;for(let j=0;j<PDN;j++)if(!m[j]){const d=Math.hypot(A[i].x-B[j].x,A[i].y-B[j].y);if(d<mn){mn=d;idx=j}}m[idx]=true;const w=1-((i-st+PDN)%PDN)/PDN;sum+=w*mn;i=(i+1)%PDN}while(i!==st);return sum}
+function pdMatch(A,B){const step=Math.floor(Math.pow(PDN,.5));let mn=1e9;for(let i=0;i<PDN;i+=step)mn=Math.min(mn,pdCloud(A,B,i),pdCloud(B,A,i));return mn}
+const PDT=(()=>{const T=[],add=(name,pts)=>T.push({name,P:pdNorm(pts)});
+ const heart=(a,b)=>{const o=[];for(let t=a;t<=b+1e-9;t+=0.05)o.push({x:16*Math.pow(Math.sin(t),3),y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)),id:0});return o};
+ add('heart',heart(0,Math.PI*2));add('heart',[...heart(0,Math.PI),...heart(Math.PI,Math.PI*2).map(p=>({...p,id:1}))]);
+ add('heart',[...heart(0,Math.PI).map(p=>({...p,x:-p.x})),...heart(0,Math.PI).map(p=>({...p,id:1}))]);
+ const poly=(vs,id=0)=>{const o=[];for(let i=0;i<vs.length-1;i++)for(let t=0;t<1;t+=.1)o.push({x:vs[i][0]+(vs[i+1][0]-vs[i][0])*t,y:vs[i][1]+(vs[i+1][1]-vs[i][1])*t,id});o.push({x:vs[vs.length-1][0],y:vs[vs.length-1][1],id});return o};
+ const sv=[];for(let i=0;i<=10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?0.4:1;sv.push([Math.cos(a)*r,Math.sin(a)*r])}add('star',poly(sv));
+ const pg=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i*4*Math.PI/5;pg.push([Math.cos(a),Math.sin(a)])}add('star',poly(pg));
+ add('check',poly([[0,.55],[.35,1],[1,0]]));
+ const moon=[];for(let a=-2;a<=2;a+=.1)moon.push({x:-Math.cos(a)*1,y:Math.sin(a),id:0});for(let a=2;a>=-2;a-=.1)moon.push({x:-Math.cos(a)*1+0.5+(1-Math.cos(a))*.05,y:Math.sin(a)*0.92,id:0});
+ const m2=[];for(let a=Math.PI*0.25;a<=Math.PI*1.75;a+=.08)m2.push({x:Math.cos(a),y:Math.sin(a),id:0});for(let a=Math.PI*1.75;a>=Math.PI*0.25;a-=.08)m2.push({x:0.45+Math.cos(a)*.75,y:Math.sin(a)*.75,id:0});add('moon',m2);
+ const c=[];for(let a=0;a<=Math.PI*2;a+=.1)c.push({x:Math.cos(a),y:Math.sin(a),id:0});add('circle',c);
+ add('line',poly([[0,0],[1,0]]));add('line',poly([[0,0],[1,1]]));
+ add('square',poly([[0,0],[1,0],[1,1],[0,1],[0,0]]));add('tri',poly([[.5,0],[1,1],[0,1],[.5,0]]));
+ return T})();
+function pdRecognize(strokes){const pts=[];strokes.forEach((st,k)=>{const sc=(st.W||1000)/2000;for(let j=0;j<st.p.length;j+=3)pts.push({x:st.p[j]*sc,y:st.p[j+1]/2,id:k})});if(pts.length<6)return null;const A=pdNorm(pts);if(!A)return null;let best=null,bd=1e9;for(const t of PDT){const d=pdMatch(A,t.P);if(d<bd){bd=d;best=t.name}}return {name:best,d:bd}}
+const PDMAP={heart:['heart','corazón'],star:['star','estrella'],check:['check','tic'],moon:['moon','luna']};
 let drT=null,drL=null;
 function finishDraw(L){
  clearTimeout(drT);drL=null;const arr=strokesOf(L.s),ds=arr.filter(st=>st.dr);if(!ds.length||!L.W)return;
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  for(const st of ds){const sc=(st.W||L.W)/2000,m=st.w*2+4;for(let j=0;j<st.p.length;j+=3){const x=st.p[j]*sc,y=st.p[j+1]/2;x0=Math.min(x0,x-m);x1=Math.max(x1,x+m);y0=Math.min(y0,y-m);y1=Math.max(y1,y+m)}}
- const bw=Math.max(8,x1-x0),bh=Math.max(8,y1-y0);let src='';
+ const bw=Math.max(8,x1-x0),bh=Math.max(8,y1-y0);
+ const rec=pdRecognize(ds);
+ if(rec&&PDMAP[rec.name]&&rec.d<1.1){
+  for(let i=arr.length-1;i>=0;i--)if(arr[i].dr)arr.splice(i,1);
+  S.undo=S.undo.filter(o=>!(o.add&&o.add.dr));
+  const d=dd(S.d);d.k=d.k||[];d.k.push({id:'b:'+PDMAP[rec.name][0],s:L.s,x:+(((x0+x1)/2)/L.W).toFixed(4),W:Math.round(L.W),y:Math.round((y0+y1)/2),z:Math.round(Math.max(40,Math.min(320,Math.max(bw,bh)))),r:0});
+  drawLayer(L);saveInk(S.d,L.s);renderStk();saveDay(S.d);
+  toast('He mejorado tu '+PDMAP[rec.name][1]+'. Para cambiar su tamaño, pulsa Teclado y tócalo');return;
+ }
+ let src='';
  for(const k of [3,2,1.4,1]){const c=document.createElement('canvas');c.width=Math.ceil(bw*k);c.height=Math.ceil(bh*k);const x=c.getContext('2d');x.scale(k,k);x.translate(-x0,-y0);const fake={ctx:x,W:L.W,H:L.H};for(const st of ds)paint(fake,st,1,true);src=c.toDataURL('image/png');if(src.length<=200000)break}
  const id='c:'+Date.now().toString(36);S.lib[id]=src;saveLib(id,src);
  for(let i=arr.length-1;i>=0;i--)if(arr[i].dr)arr.splice(i,1);
