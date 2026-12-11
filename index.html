@@ -266,6 +266,9 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
 .day>.dhead .tools,.dhead .tools{position:sticky;top:var(--toph,64px);z-index:15;background:var(--bg);margin:0 calc(-1*max(16px,env(safe-area-inset-left))) 14px;padding:8px max(16px,env(safe-area-inset-left));border-bottom:1px solid transparent;transition:border-color .2s}
 .tools.stuck{border-bottom-color:var(--line);box-shadow:0 8px 14px -12px rgba(60,20,30,.35)}
 @media (max-width:600px){.dhead .tools{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px}.dhead .tools::-webkit-scrollbar{display:none}.dhead .tools>*{flex:none}}
+.pol{background:#fff;padding:7% 7% 24%;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.18),0 6px 14px -4px rgba(60,20,30,.35)}
+.pol img{display:block;width:100%;height:auto;border-radius:1px}
+.sk>.pol{pointer-events:none}
 </style>
 </head>
 <body data-mode="kb">
@@ -305,7 +308,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 22</span>
+ <span class="ver">Versión 23</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b>, el Apple Pencil escribe y el dedo desplaza la página. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -336,6 +339,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <nav class="chips" id="chips" aria-label="Categorías"></nav>
  <div class="sg" id="sgb"></div>
  <input type="file" id="stkfile" accept="image/*" hidden>
+ <input type="file" id="fotofile" accept="image/*" hidden>
 </aside>
 
 <script>
@@ -508,7 +512,7 @@ Object.assign(BIG,{
 const bigSvg=n=>BIG[n].s();
 
 const SRC_OK=/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
-function artHTML(id){if(id&&id.startsWith('p:')&&PIC[id.slice(2)])return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 8h48v40c0 5-4 8-9 8H8z" fill="${PIC[id.slice(2)]}" stroke="rgba(0,0,0,.08)"/><rect x="22" y="4" width="20" height="9" fill="rgba(255,255,255,.7)" transform="rotate(-3 32 8)"/></svg>`;if(id&&id.startsWith('b:')&&ART[id.slice(2)])return svgArt(id.slice(2));if(id&&id.startsWith('i:')){const p=id.split(':');if(LUC[p[1]])return lucSvg(p[1],+p[2]||0)}if(id&&id.startsWith('t:')&&LABELS[id.slice(2)])return labSvg(id.slice(2));if(id&&id.startsWith('g:')&&BIG[id.slice(2)])return bigSvg(id.slice(2));if(id&&id.startsWith('v:'))return lnSvg(id);const src=S.lib[id];return src&&SRC_OK.test(src)?`<img src="${src}" alt="">`:''}
+function artHTML(id){if(id&&id.startsWith('p:')&&PIC[id.slice(2)])return `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 8h48v40c0 5-4 8-9 8H8z" fill="${PIC[id.slice(2)]}" stroke="rgba(0,0,0,.08)"/><rect x="22" y="4" width="20" height="9" fill="rgba(255,255,255,.7)" transform="rotate(-3 32 8)"/></svg>`;if(id&&id.startsWith('b:')&&ART[id.slice(2)])return svgArt(id.slice(2));if(id&&id.startsWith('i:')){const p=id.split(':');if(LUC[p[1]])return lucSvg(p[1],+p[2]||0)}if(id&&id.startsWith('t:')&&LABELS[id.slice(2)])return labSvg(id.slice(2));if(id&&id.startsWith('g:')&&BIG[id.slice(2)])return bigSvg(id.slice(2));if(id&&id.startsWith('v:'))return lnSvg(id);if(id&&id.startsWith('f:')){const s=S.lib[id];return s&&SRC_OK.test(s)?`<div class="pol"><img src="${s}" alt="Foto"></div>`:''}const src=S.lib[id];return src&&SRC_OK.test(src)?`<img src="${src}" alt="">`:''}
 const PENMARK='<svg class="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-label="Notas a mano"><path d="M4 20l1.2-4.6L16.5 4.1a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/></svg>';
 
 const $=s=>document.querySelector(s);
@@ -681,6 +685,7 @@ function renderDay(){
    <div class="seg sz">${[[1.2,6,'Fino'],[2,9,'Medio'],[3.4,13,'Grueso']].map(([v,px,l])=>`<button data-size="${v}" aria-label="Trazo ${l}"><i style="width:${px}px;height:${px}px"></i></button>`).join('')}</div>
    <button class="undo" id="undo" aria-label="Deshacer trazo">${ICON.undo}</button>
    <button class="stkb" id="stkbtn">${ICON.stk}<span>Pegatinas</span></button>
+   <button class="stkb" id="fotobtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span>Foto</span></button>
    <button class="stkb" id="calbtn" type="button">${CALI}<span>Calendario</span></button>
    <button type="button" class="lt fbtn" id="fbtn" aria-haspopup="listbox" aria-label="Letra de la línea seleccionada y de lo próximo que escribas"><span id="fbl" data-font="${pref.font}">Letra: ${FONTS[pref.font]||FONTS.pc}</span></button>
    <select class="lt" id="font" hidden aria-label="Letra de la línea seleccionada y de lo próximo que escribas">${Object.keys(FONTS).map(f=>`<option value="${f}"${pref.font===f?' selected':''}>Letra: ${FONTS[f]}</option>`).join('')}</select>
@@ -1113,6 +1118,26 @@ $('#stkfile').onchange=async e=>{
   const id='c:'+Date.now().toString(36);S.lib[id]=d;saveLib(id,d);renderTray();toast('Pegatina añadida a tu colección');
  }catch(x){toast('No se pudo abrir esa imagen')}
 };
+async function photoData(f){
+ const url=URL.createObjectURL(f),img=new Image();img.src=url;await img.decode();
+ let m=900,d='';
+ for(let i=0;i<6;i++){
+  const sc=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(img.naturalWidth*sc));c.height=Math.max(1,Math.round(img.naturalHeight*sc));
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  d=c.toDataURL('image/jpeg',.8);if(d.length<=260000)break;m=Math.round(m*.8);
+ }
+ URL.revokeObjectURL(url);return d;
+}
+document.addEventListener('click',e=>{if(e.target.closest('#fotobtn'))$('#fotofile').click()});
+$('#fotofile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  const d=await photoData(f),id='f:'+Date.now().toString(36);S.lib[id]=d;saveLib(id,d);
+  S.placing=id;closeTray();if(pref.mode!=='kb'){pref.mode='kb';savePref();applyTools()}
+  document.body.classList.add('placing');toast('Toca donde quieras poner la foto');
+ }catch(x){toast('No se pudo abrir esa foto')}
+};
 function saveLib(id,src){queue('lib',()=>KV.set('lib',clone(S.lib)))}
 function renderStk(){
  if(S.view!=='d')return;
@@ -1135,8 +1160,8 @@ main.addEventListener('pointerdown',e=>{
  const layer=e.target.closest('.stk');
  if(S.placing&&layer){
   e.preventDefault();const pad=layer.parentNode,r=pad.getBoundingClientRect(),d=dd(S.d);d.k=d.k||[];
-  const pid=S.placing,isP=pid.startsWith('p:'),z=isP?170:pid.startsWith('t:')&&LABELS[pid.slice(2)]?Math.round(labW(LABELS[pid.slice(2)])*1.1):pid.startsWith('g:')&&BIG[pid.slice(2)]?BIG[pid.slice(2)].z:76;
-  d.k.push({id:pid,f:isP?(pref.font==='pc'?'caveat':pref.font):undefined,s:pad.closest('.sec').dataset.s,x:+((e.clientX-r.left)/r.width).toFixed(4),W:Math.round(r.width),y:Math.round(e.clientY-r.top),z,r:isP?Math.round(Math.random()*6-3):0});
+  const pid=S.placing,isP=pid.startsWith('p:'),z=pid.startsWith('f:')?190:isP?170:pid.startsWith('t:')&&LABELS[pid.slice(2)]?Math.round(labW(LABELS[pid.slice(2)])*1.1):pid.startsWith('g:')&&BIG[pid.slice(2)]?BIG[pid.slice(2)].z:76;
+  d.k.push({id:pid,f:isP?(pref.font==='pc'?'caveat':pref.font):undefined,s:pad.closest('.sec').dataset.s,x:+((e.clientX-r.left)/r.width).toFixed(4),W:Math.round(r.width),y:Math.round(e.clientY-r.top),z,r:isP||pid.startsWith('f:')?Math.round(Math.random()*6-3):0});
   if(isP){S.placing=null;document.body.classList.remove('placing');S.sel=d.k.length-1;renderStk();stkSave();const ta=main.querySelector(`.pi[data-si="${d.k.length-1}"] textarea`);if(ta)ta.focus();return}
   S.placing=null;document.body.classList.remove('placing');S.sel=d.k.length-1;renderStk();stkSave();return;
  }
