@@ -308,7 +308,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 23</span>
+ <span class="ver">Versión 24</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b>, el Apple Pencil escribe y el dedo desplaza la página. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -955,11 +955,10 @@ function bindLayer(L){
   const fing=e.pointerType==='touch';
   if(fing){
    if(touch)return;
-   if(cur&&cid!==fid)return;
-   if(pref.pen&&pref.mode!=='hl'){if(!cur&&!erased)touch={id:e.pointerId,y:e.clientY};return}
+   if((cur||erased)&&cid!==fid)return;
    if(fid!==null){if(cur){cur=null;drawLayer(L)}if(erased){if(erased.length){S.undo.push({s:L.s,del:erased});saveInk(S.d,L.s)}erased=null}fid=null;touch={id:e.pointerId,y:e.clientY};return}
    fid=e.pointerId;
-  }else{fid=null;cur=null}
+  }else{if(fid!==null){if(erased&&erased.length){const arr=strokesOf(L.s);erased.slice().reverse().forEach(([i,st])=>arr.splice(i,0,st))}erased=null;cur=null;fid=null;drawLayer(L)}cur=null}
   e.preventDefault();cid=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(x){}
   if(pref.mode==='er'){erased=[];if(eraseStk(L,e))return;erase(L,e,erased);return}
   cur=pref.mode==='hl'?{c:pref.hcolor,w:18,m:1,p:[],W:Math.round(L.W)}:{c:pref.color,w:pref.size,p:[],W:Math.round(L.W),dr:pref.mode==='dr'?1:undefined};if(pref.mode==='dr'){clearTimeout(drT);if(drL&&drL!==L)finishDraw(drL)}addPt(L,cur,e);drawn=1;
@@ -983,7 +982,7 @@ function bindLayer(L){
   if(st.dr){drL=L;clearTimeout(drT);drT=setTimeout(()=>finishDraw(L),1400)}
  };
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
- cv.addEventListener('touchstart',e=>{if(pref.mode!=='kb'&&((!pref.pen||pref.mode==='hl')&&e.touches.length===1||[...e.touches].some(t=>t.touchType==='stylus')))e.preventDefault()},{passive:false});
+ cv.addEventListener('touchstart',e=>{if(pref.mode!=='kb'&&(e.touches.length===1||[...e.touches].some(t=>t.touchType==='stylus')))e.preventDefault()},{passive:false});
 }
 function undo(){
  const op=S.undo.pop();if(!op)return toast('No hay nada que deshacer');
