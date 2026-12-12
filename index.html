@@ -279,6 +279,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
 .cyl.cy-fe{background:#fbf5e6;color:#8a6a1c}
 .cyb{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:13px;padding:4px 11px;border-radius:999px;border:1px solid #d6336c;color:#a3214f;background:var(--paper)}
 .cyi{font-size:13px;margin:6px 0 0;color:var(--mut,#7a6670)}
+.cyi a{color:#a3214f}
 .cyi b{color:#a3214f;font-weight:500}
 .box .cym{position:absolute;top:7px;right:7px;width:12px;height:12px}
 .box .cym svg{width:100%;height:100%}
@@ -336,7 +337,7 @@ body[data-mode=pen],body[data-mode=dr],body[data-mode=hl],body[data-mode=er]{ove
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 28</span>
+ <span class="ver">Versión 29</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -678,8 +679,8 @@ let CYC={s:[]},cycC=null;
 const CDAY=864e5,cAdd=(k,n)=>{const d=P(k);return KD(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n))};
 const cDiff=(a,b)=>Math.round((P(b)-P(a))/CDAY);
 function cycStats(){
- const s=[...new Set(CYC.s)].sort(),g=[];
- for(let i=1;i<s.length;i++){const x=cDiff(s[i-1],s[i]);if(x>=20&&x<=45)g.push(x)}
+ const s=[],g=[];[...new Set(CYC.s)].sort().forEach(k=>{if(!s.length||cDiff(s[s.length-1],k)>=15)s.push(k)});
+ for(let i=1;i<s.length;i++){const x=cDiff(s[i-1],s[i]);if(x>=21&&x<=40)g.push(x)}
  const gg=g.slice(-6),L=gg.length?Math.round(gg.reduce((a,b)=>a+b,0)/gg.length):28;
  const last=s[s.length-1]||null,next=last?cAdd(last,L):null;
  return {s,L,n:gg.length,D:5,last,next,ov:next?cAdd(next,-14):null};
@@ -692,7 +693,7 @@ function cycMap(){
   m[ov]='ov';
   for(let i=0;i<st.D;i++)m[cAdd(nx,i)]=i?'pp':'pps';
  }
- for(let j=1;j<st.s.length;j++){const g=cDiff(st.s[j-1],st.s[j]);if(g<20||g>45)continue;const ov=cAdd(st.s[j],-14);for(let i=-5;i<=1;i++){const k=cAdd(ov,i);if(!m[k])m[k]='fe'}m[ov]='ov'}
+ for(let j=1;j<st.s.length;j++){const g=cDiff(st.s[j-1],st.s[j]);if(g<21||g>40)continue;const ov=cAdd(st.s[j],-14);for(let i=-5;i<=1;i++){const k=cAdd(ov,i);if(!m[k])m[k]='fe'}m[ov]='ov'}
  st.s.forEach(s=>{for(let i=0;i<st.D;i++)m[cAdd(s,i)]=i?'p':'ps'});
  return m;
 }
@@ -702,9 +703,10 @@ const DROP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.6 6
 function cycHTML(k){
  const m=cycMap(),t=m[k],st=cycStats();let lab='';
  if(t==='p'||t==='ps'){const s=st.s.filter(x=>x<=k).pop();lab='Regla · día '+(cDiff(s,k)+1)}else if(t)lab=CYCL[t];
- const isStart=st.s.includes(k),inP=t==='p';
+ const isStart=CYC.s.includes(k),inP=t==='p';
  const btn=isStart?`<button class="cyb" data-cyc="del">Quitar inicio de regla</button>`:inP?'':`<button class="cyb" data-cyc="add">${DROP}<span>${t==='pps'||t==='pp'?'Me ha bajado, confirmar':'Me ha bajado hoy'}</span></button>`;
- const info=isStart&&st.next&&k===st.last?`<p class="cyi">Próxima regla aprox.: <b>${fmtK(st.next)}</b> · Ovulación aprox.: <b>${fmtK(st.ov)}</b> · Ciclo ${st.n?'medio':'estándar'}: ${st.L} días${st.n?` (${st.n} ciclo${st.n>1?'s':''})`:''}</p>`:'';
+ const fs=k=>{const d=P(k);return d.getDate()+' '+MES[d.getMonth()].slice(0,3)};
+ const info=st.next?`<p class="cyi">Próxima regla aprox.: <b>${fmtK(st.next)}</b> (${st.L} días después del ${fmtK(st.last)}) · Ovulación aprox.: <b>${fmtK(st.ov)}</b>${st.n?` · Ciclo medio de tus ${st.n+1} últimas reglas`:''}<br>Reglas marcadas: ${[...new Set(CYC.s)].sort().map(x=>`<a href="#d-${x}">${fs(x)}</a>`).join(', ')}</p>`:'';
  return `<div class="cyc">${lab?`<span class="cyl cy-${t}">${t&&t[0]==='p'?DROP:''}${lab}</span>`:''}${btn}</div>${info}`;
 }
 function cycSet(k,on){
@@ -715,7 +717,7 @@ function cycSet(k,on){
   if(!lsGet('cycInfo')){lsSet('cycInfo',1);setTimeout(()=>toast('Es un cálculo aproximado y no sirve como anticonceptivo'),2900)}}
  else toast('Inicio de regla quitado');
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-cyc]');if(!b||!S.d)return;cycSet(S.d,b.dataset.cyc==='add')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cyc]');if(!b||!S.d)return;const on=b.dataset.cyc==='add';if(!confirmLite(on?'¿Marcar el '+fmtK(S.d)+' como primer día de regla?':'¿Quitar la regla del '+fmtK(S.d)+'?'))return;cycSet(S.d,on)});
 /* ---------- fase lunar (Meeus) ---------- */
 const MOONEV=(()=>{const R=Math.PI/180,s=x=>Math.sin(x*R),c=x=>Math.cos(x*R),out=[];
  for(let k0=332;k0<=350;k0++)for(const q of [0,.25,.5,.75]){const k=k0+q,T=k/1236.85;
