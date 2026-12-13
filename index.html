@@ -298,6 +298,7 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
 .box .asm{position:absolute;top:7px;right:24px;width:11px;height:11px}.box .asm svg{width:100%;height:100%;fill:var(--gold)}
 body[data-mode=pen],body[data-mode=dr],body[data-mode=hl],body[data-mode=er]{overscroll-behavior:none}
 .pad canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media (max-width:600px){.dhead .tools{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:40px}}
 </style>
 </head>
 <body data-mode="kb">
@@ -337,7 +338,7 @@ body[data-mode=pen],body[data-mode=dr],body[data-mode=hl],body[data-mode=er]{ove
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 29</span>
+ <span class="ver">Versión 30</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -949,15 +950,16 @@ function setupInks(){
   layers[L.s]=L;const ro=new ResizeObserver(()=>{const w=L.W;sizeLayer(L);if(L.W!==w)renderStk()});ro.observe(pad);ros.push(ro);bindLayer(L);
  });
 }
-function sizeLayer(L){const r=L.pad.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;L.W=r.width;L.H=r.height;L.cv.width=Math.round(r.width*dpr);L.cv.height=Math.round(r.height*dpr);L.ctx.setTransform(dpr,0,0,dpr,0,0);drawLayer(L)}
+function sizeLayer(L){const r=L.pad.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;{const f=L.pad.querySelector('input,textarea');L.off=f?Math.max(0,f.getBoundingClientRect().left-r.left):0}L.W=r.width;L.H=r.height;L.cv.width=Math.round(r.width*dpr);L.cv.height=Math.round(r.height*dpr);L.ctx.setTransform(dpr,0,0,dpr,0,0);drawLayer(L)}
 function isPortrait(){return innerHeight>=innerWidth}
 function drawLayer(L,extra){if(!L.W)return;if(isPortrait()){let ch=false;for(const st of strokesOf(L.s))if(!st.W){st.W=Math.round(L.W);ch=true}if(ch&&S.d)saveInk(S.d,L.s)}L.ctx.clearRect(0,0,L.W,L.H);const a=strokesOf(L.s).concat(extra?[extra]:[]);for(const st of a)if(st.m)paintHL(L,st);for(const st of a)if(!st.m)paint(L,st,1,true)}
-function paintHL(L,st){const c=L.ctx,p=st.p,sc=(st.W||L.W)/2000;c.save();c.globalAlpha=.45;c.strokeStyle=colors[st.c]||HLC.hy;c.lineCap='round';c.lineJoin='round';c.lineWidth=st.w;c.beginPath();c.moveTo(p[0]*sc,p[1]/2);for(let j=3;j<p.length;j+=3)c.lineTo(p[j]*sc,p[j+1]/2);if(p.length===3)c.lineTo(p[0]*sc+.1,p[1]/2);c.stroke();c.restore()}
+function sxf(L,st){const W=st.W||L.W;if(W<=L.W+1)return v=>v*W/2000;const o=Math.min(L.off||0,L.W*.4),k=(L.W-o)/Math.max(1,W-o);return v=>{const x=v*W/2000;return x<=o?x:o+(x-o)*k}}
+function paintHL(L,st){const c=L.ctx,p=st.p,fx=sxf(L,st);c.save();c.globalAlpha=.45;c.strokeStyle=colors[st.c]||HLC.hy;c.lineCap='round';c.lineJoin='round';c.lineWidth=st.w;c.beginPath();c.moveTo(fx(p[0]),p[1]/2);for(let j=3;j<p.length;j+=3)c.lineTo(fx(p[j]),p[j+1]/2);if(p.length===3)c.lineTo(fx(p[0])+.1,p[1]/2);c.stroke();c.restore()}
 function drawAll(){SECS.forEach(s=>layers[s]&&drawLayer(layers[s]))}
 function paint(L,st,from,done){
- const c=L.ctx,p=st.p,n=p.length/3,sc=(st.W||L.W)/2000;
+ const c=L.ctx,p=st.p,n=p.length/3,fx=sxf(L,st);
  c.strokeStyle=c.fillStyle=colors[st.c]||colors.k;c.lineCap='round';c.lineJoin='round';
- const X=i=>p[i*3]*sc,Y=i=>p[i*3+1]/2,R=i=>st.w*(.45+p[i*3+2]/100*1.1);
+ const X=i=>fx(p[i*3]),Y=i=>p[i*3+1]/2,R=i=>st.w*(.45+p[i*3+2]/100*1.1);
  if(n===1){if(done){c.beginPath();c.arc(X(0),Y(0),R(0)/2+.4,0,7);c.fill()}return}
  for(let i=Math.max(1,from);i<n;i++){
   const ax=i>1?(X(i-2)+X(i-1))/2:X(0),ay=i>1?(Y(i-2)+Y(i-1))/2:Y(0),bx=(X(i-1)+X(i))/2,by=(Y(i-1)+Y(i))/2;
@@ -975,8 +977,8 @@ function segD2(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?
 function erase(L,e,acc){
  const r=L.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,arr=strokesOf(L.s),R2=13*13;let hit=false;
  for(let i=arr.length-1;i>=0;i--){
-  const p=arr[i].p,sc=(arr[i].W||L.W)/2000;let near=false;
-  for(let j=0;j<p.length&&!near;j+=3){const ax=p[j]*sc,ay=p[j+1]/2,bx=j+3<p.length?p[j+3]*sc:ax,by=j+3<p.length?p[j+4]/2:ay;if(segD2(x,y,ax,ay,bx,by)<R2)near=true}
+  const p=arr[i].p,fx=sxf(L,arr[i]);let near=false;
+  for(let j=0;j<p.length&&!near;j+=3){const ax=fx(p[j]),ay=p[j+1]/2,bx=j+3<p.length?fx(p[j+3]):ax,by=j+3<p.length?p[j+4]/2:ay;if(segD2(x,y,ax,ay,bx,by)<R2)near=true}
   if(near){acc.push([i,arr[i]]);arr.splice(i,1);hit=true}
  }
  if(hit)drawLayer(L);
@@ -986,7 +988,7 @@ function straight(L,st){
  const r=L.cv.getBoundingClientRect();let x0=1e9,x1=-1e9;const ys=[];
  for(let i=0;i<p.length;i+=3){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);ys.push(p[i+1])}
  ys.sort((a,b)=>a-b);let y=ys[ys.length>>1];
- const cx=r.left+(x0+x1)/2/2000*(st.W||r.width),cy=r.top+y/2;
+ const cx=r.left+(x0+x1)/2/2000*Math.min(st.W||r.width,r.width),cy=r.top+y/2;
  const el=document.elementsFromPoint(cx,cy).find(e=>e.matches&&e.matches('input,textarea'));
  if(el){const b=el.getBoundingClientRect();let c;
   if(el.tagName==='TEXTAREA'){const cs=getComputedStyle(el),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.3,pt=parseFloat(cs.paddingTop)||0,top=b.top+pt-el.scrollTop;c=top+(Math.max(0,Math.floor((cy-top)/lh))+.5)*lh}
@@ -1059,13 +1061,13 @@ function finishDraw(L){
  clearTimeout(drT);drL=null;const arr=strokesOf(L.s),ds=arr.filter(st=>st.dr);if(!ds.length||!L.W)return;
  ds.forEach(st=>delete st.dr);
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
- for(const st of ds){const sc=(st.W||L.W)/2000;for(let j=0;j<st.p.length;j+=3){const x=st.p[j]*sc,y=st.p[j+1]/2;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+ for(const st of ds){const sc=Math.min(st.W||L.W,L.W)/2000;for(let j=0;j<st.p.length;j+=3){const x=st.p[j]*sc,y=st.p[j+1]/2;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
  const bw=Math.max(8,x1-x0),bh=Math.max(8,y1-y0),rec=pdRecognize(ds);
  if(!rec||!PDMAP2[rec.name]||rec.d>1.75){saveInk(S.d,L.s);toast('No he reconocido la forma: se queda tu dibujo');return}
  for(let i=arr.length-1;i>=0;i--)if(ds.includes(arr[i]))arr.splice(i,1);
  S.undo=S.undo.filter(o=>!(o.add&&ds.includes(o.add)));
  const st0=ds[0];let r=0,a=+(bh/bw).toFixed(3),z=bw;
- if(rec.name==='arrow'){const sc=(st0.W||L.W)/2000,p=st0.p;let fx=p[0],fy=p[1],far=0,tx=fx,ty=fy;for(let j=0;j<p.length;j+=3){const dd2=Math.hypot(p[j]-fx,(p[j+1]-fy));if(dd2>far){far=dd2;tx=p[j];ty=p[j+1]}}r=Math.round(Math.atan2((ty-fy)/2,(tx-fx)*sc)*180/Math.PI);a=0.6;z=Math.hypot(bw,bh)}
+ if(rec.name==='arrow'){const sc=Math.min(st0.W||L.W,L.W)/2000,p=st0.p;let fx=p[0],fy=p[1],far=0,tx=fx,ty=fy;for(let j=0;j<p.length;j+=3){const dd2=Math.hypot(p[j]-fx,(p[j+1]-fy));if(dd2>far){far=dd2;tx=p[j];ty=p[j+1]}}r=Math.round(Math.atan2((ty-fy)/2,(tx-fx)*sc)*180/Math.PI);a=0.6;z=Math.hypot(bw,bh)}
  if(rec.name==='heart'||rec.name==='star'||rec.name==='flower'||rec.name==='sun'||rec.name==='smile')a=Math.max(.75,Math.min(1.33,a));
  const id='v:'+rec.name+':'+(st0.c||'k')+':'+Math.round((st0.w||2)*1.6*10)/10+':'+a;
  const d=dd(S.d);d.k=d.k||[];d.k.push({id,s:L.s,x:+(((x0+x1)/2)/L.W).toFixed(4),W:Math.round(L.W),y:Math.round((y0+y1)/2),z:Math.round(Math.max(30,Math.min(320,z+8))),r});
@@ -1268,6 +1270,8 @@ $('#fotofile').onchange=async e=>{
 };
 function cycSave(){queue('cyc',()=>KV.set('cyc',clone(CYC)))}
 function saveLib(id,src){queue('lib',()=>KV.set('lib',clone(S.lib)))}
+function fitInputs(){main.querySelectorAll('.pad input[type=text],.pad input:not([type])').forEach(i=>{i.style.fontSize='';if(i.scrollWidth<=i.clientWidth+1)return;const b=parseFloat(getComputedStyle(i).fontSize)||16;let s=b;while(s>b*.6&&i.scrollWidth>i.clientWidth+1){s-=.5;i.style.fontSize=s+'px'}})}
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.pad input'))fitInputs()});
 function renderStk(){
  if(S.view!=='d')return;
  const d=S.days[S.d]||{},list=d.k||[];
@@ -1275,12 +1279,12 @@ function renderStk(){
  main.querySelectorAll('.sec').forEach(sec=>{
   const layer=sec.querySelector('.stk');if(!layer)return;const s=sec.dataset.s,PW=layer.getBoundingClientRect().width||1;
   if(por)list.forEach(k=>{if(k.s===s&&!k.W){k.W=Math.round(PW);ch=true}});
-  const lx=k=>Math.round(Math.max(8,Math.min(PW-8,(+k.x)*(+k.W||PW))));
+  const lx=k=>{const hz=Math.min((+k.z||60)/2,PW/2);return Math.round(Math.max(hz,Math.min(PW-hz,(+k.x)*Math.min(+k.W||PW,PW))))};
   layer.innerHTML=list.map((k,i)=>k.s!==s?'':`<div class="sk${S.sel===i?' sel':''}${String(k.id).startsWith('p:')?' pi':''}${String(k.id).startsWith('v:')?' ln':''}" data-si="${i}" style="left:${lx(k)}px;top:${+k.y}px;width:${+k.z}px;--r:${+k.r||0}deg">${String(k.id).startsWith('p:')?`<div class="pn" style="--pc:${PIC[k.id.slice(2)]||PIC.amarillo}"><textarea data-pi="${i}" placeholder="Escribe aquí…" aria-label="Post-it"></textarea></div>`:artHTML(k.id)}<button class="hd del" aria-label="Quitar pegatina">×</button><span class="hd rot" aria-label="Girar y cambiar tamaño"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17L17 7M11 7h6v6"/></svg></span></div>`).join('');
   layer.querySelectorAll('textarea[data-pi]').forEach(t=>{const it=list[+t.dataset.pi];t.value=it&&it.txt||''});
  });
  if(ch)saveDay(S.d);
- applyFonts();
+ applyFonts();fitInputs();
 }
 function stkSave(){saveDay(S.d)}
 main.addEventListener('beforeinput',e=>{const t=e.target;if(t&&'value' in t)t._had=!!t.value},true);
@@ -1305,7 +1309,7 @@ main.addEventListener('pointerdown',e=>{
  if(S.sel!==i){S.sel=i;main.querySelectorAll('.sk.sel').forEach(x=>x.classList.remove('sel'));sk.classList.add('sel')}
  const pad=sk.closest('.pad'),pr=pad.getBoundingClientRect(),rot=e.target.closest('.rot');
  const sr=sk.getBoundingClientRect(),cx=sr.left+sr.width/2,cy=sr.top+sr.height/2;
- const st={x:e.clientX,y:e.clientY,kx:k.x*(k.W||pr.width),ky:k.y,z:k.z,r:k.r||0,d0:Math.hypot(e.clientX-cx,e.clientY-cy)||1,a0:Math.atan2(e.clientY-cy,e.clientX-cx)};
+ const st={x:e.clientX,y:e.clientY,kx:k.x*Math.min(k.W||pr.width,pr.width),ky:k.y,z:k.z,r:k.r||0,d0:Math.hypot(e.clientX-cx,e.clientY-cy)||1,a0:Math.atan2(e.clientY-cy,e.clientX-cx)};
  let moved=false;
  const mv=ev=>{
   if(ev.pointerId!==e.pointerId)return;moved=true;
