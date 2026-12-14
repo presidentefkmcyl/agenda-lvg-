@@ -341,7 +341,7 @@ body[data-mode=pen],body[data-mode=dr],body[data-mode=hl],body[data-mode=er]{ove
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 34</span>
+ <span class="ver">Versión 35</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -1022,6 +1022,15 @@ function addPt(L,st,e){
  p.push(x,y,Math.round(pr*100));
 }
 function segD2(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));const qx=ax+t*dx-px,qy=ay+t*dy-py;return qx*qx+qy*qy}
+let mCtx=null;
+function eraseText(e){
+ const el=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.matches&&x.matches('input[data-h],.td .tx'));
+ if(!el||!el.value)return false;
+ const cs=getComputedStyle(el),r=el.getBoundingClientRect();mCtx=mCtx||document.createElement('canvas').getContext('2d');mCtx.font=cs.font;
+ const x0=r.left+(parseFloat(cs.paddingLeft)||0)-(el.scrollLeft||0),w=Math.min(r.width,mCtx.measureText(el.value).width);
+ if(e.clientX<x0-8||e.clientX>x0+w+8)return false;
+ const v=el.value;el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));S.undo.push({txt:el,v,d:S.d});toast('Texto borrado. Deshacer lo recupera');return true;
+}
 function erase(L,e,acc){
  const r=L.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,arr=strokesOf(L.s),R2=13*13;let hit=false;
  for(let i=arr.length-1;i>=0;i--){
@@ -1029,7 +1038,7 @@ function erase(L,e,acc){
   for(let j=0;j<p.length&&!near;j+=3){const ax=fx(p[j]),ay=p[j+1]/2,bx=j+3<p.length?fx(p[j+3]):ax,by=j+3<p.length?p[j+4]/2:ay;if(segD2(x,y,ax,ay,bx,by)<R2)near=true}
   if(near){acc.push([i,arr[i]]);arr.splice(i,1);hit=true}
  }
- if(hit)drawLayer(L);
+ if(hit)drawLayer(L);else if(!acc.length)eraseText(e);
 }
 function straight(L,st){
  const p=st.p,n=p.length/3;if(!n)return st;
@@ -1167,6 +1176,7 @@ function bindLayer(L){
 }
 function undo(){
  const op=S.undo.pop();if(!op)return toast('No hay nada que deshacer');
+ if(op.txt){if(S.d===op.d&&op.txt.isConnected){op.txt.value=op.v;op.txt.dispatchEvent(new Event('input',{bubbles:true}))}else{const d=dd(op.d);const k=fkey(op.txt);if(k&&k[0]==='h'){d.h=d.h||{};d.h[k.slice(1)]=op.v;saveDay(op.d)}}return}
  if(op.stkdel){const d=dd(S.d);d.k=d.k||[];d.k.splice(Math.min(op.i,d.k.length),0,op.stkdel);renderStk();saveDay(S.d);return}
  if(op.conv){S.ink[S.d]=op.conv.ink;S.days[S.d]=op.conv.day;fillDay();drawAll();SECS.forEach(x=>saveInk(S.d,x));toast('Conversión deshecha');return}
  const arr=strokesOf(op.s);
