@@ -341,7 +341,7 @@ body[data-mode=pen],body[data-mode=dr],body[data-mode=hl],body[data-mode=er]{ove
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 31</span>
+ <span class="ver">Versión 32</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -1077,16 +1077,17 @@ function finishDraw(L){
  drawLayer(L);saveInk(S.d,L.s);renderStk();saveDay(S.d);
  toast('He limpiado tu '+PDMAP2[rec.name]+'. Para cambiar su tamaño, pulsa Teclado y tócalo');
 }
-document.addEventListener('touchmove',e=>{if(document.body.dataset.drawing)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(document.body.dataset.drawing||(penNear()&&pref.mode!=='kb'&&e.target.closest&&e.target.closest('.pad')))e.preventDefault()},{passive:false});
 ['touchend','touchcancel'].forEach(t=>document.addEventListener(t,e=>{if(!e.touches.length)delete document.body.dataset.drawing}));
+let lastPen=0;const penNear=()=>Date.now()-lastPen<1500;
 function bindLayer(L){
  const cv=L.cv;let cur=null,touch=null,erased=null,drawn=0,fid=null,cid=null;
  cv.addEventListener('pointerdown',e=>{
   if(pref.mode==='kb')return;
-  if(e.pointerType==='pen'&&!pref.pen){pref.pen=1;savePref()}
+  if(e.pointerType==='pen'){lastPen=Date.now();touch=null;if(!pref.pen){pref.pen=1;savePref()}}
   const fing=e.pointerType==='touch';
   if(fing){
-   if(touch)return;
+   if(touch||penNear())return;
    if((cur||erased)&&cid!==fid)return;
    if(fid!==null){if(cur){cur=null;drawLayer(L)}if(erased){if(erased.length){S.undo.push({s:L.s,del:erased});saveInk(S.d,L.s)}erased=null}fid=null;touch={id:e.pointerId,y:e.clientY};return}
    fid=e.pointerId;
@@ -1096,7 +1097,8 @@ function bindLayer(L){
   cur=pref.mode==='hl'?{c:pref.hcolor,w:18,m:1,p:[],W:Math.round(L.W)}:{c:pref.color,w:pref.size,p:[],W:Math.round(L.W),dr:pref.mode==='dr'?1:undefined};if(pref.mode==='dr'){clearTimeout(drT);if(drL&&drL!==L)finishDraw(drL)}addPt(L,cur,e);drawn=1;
  });
  cv.addEventListener('pointermove',e=>{
-  if(touch&&e.pointerId===touch.id){window.scrollBy(0,touch.y-e.clientY);touch.y=e.clientY;return}
+  if(e.pointerType==='pen')lastPen=Date.now();
+  if(touch&&e.pointerId===touch.id){if(penNear()){touch=null;return}window.scrollBy(0,touch.y-e.clientY);touch.y=e.clientY;return}
   if(fid!==null&&e.pointerId!==fid)return;
   if(cid!==null&&e.pointerId!==cid)return;
   const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
@@ -1116,7 +1118,7 @@ function bindLayer(L){
  };
  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
  cv.addEventListener('touchmove',e=>{if(pref.mode!=='kb'&&(cur||erased||e.touches.length===1))e.preventDefault()},{passive:false});
- cv.addEventListener('touchstart',e=>{if(pref.mode!=='kb'&&(e.touches.length===1||[...e.touches].some(t=>t.touchType==='stylus')))e.preventDefault()},{passive:false});
+ cv.addEventListener('touchstart',e=>{if(pref.mode!=='kb'&&(penNear()||e.touches.length===1||[...e.touches].some(t=>t.touchType==='stylus')))e.preventDefault()},{passive:false});
 }
 function undo(){
  const op=S.undo.pop();if(!op)return toast('No hay nada que deshacer');
