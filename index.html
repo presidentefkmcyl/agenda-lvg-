@@ -341,7 +341,7 @@ body[data-mode=pen],body[data-mode=dr],body[data-mode=hl],body[data-mode=er]{ove
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 32</span>
+ <span class="ver">Versión 33</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -902,8 +902,9 @@ main.addEventListener('click',e=>{
  if(t.dataset.hcolor){pref.hcolor=t.dataset.hcolor;pref.mode='hl';savePref();applyTools();return}
  if(t.id==='more'){const d=dd(S.d);const rows=main.querySelectorAll('.td').length;while(d.t.length<rows+1)d.t.push({x:'',d:false});renderDay();drawAll();const tx=main.querySelectorAll('.td .tx');if(pref.mode==='kb')tx[tx.length-1].focus()}
 });
+function lockFields(){const lock=pref.mode!=='kb';main.querySelectorAll('.sec input,.sec textarea').forEach(i=>{if(i.type==='checkbox')return;i.readOnly=lock;if(lock)i.setAttribute('tabindex','-1');else i.removeAttribute('tabindex')});if(lock){const a=document.activeElement;if(a&&a.closest&&a.closest('.sec')&&a.blur)a.blur()}}
 function applyTools(){
- document.body.dataset.mode=pref.mode;
+ document.body.dataset.mode=pref.mode;lockFields();
  main.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==='sc'?(pref.mode==='kb'&&!!pref.sc):(b.dataset.mode===pref.mode&&!(b.dataset.mode==='kb'&&pref.sc))));
  main.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.color===pref.color));
  main.querySelectorAll('[data-hcolor]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hcolor===pref.hcolor));
@@ -1290,7 +1291,7 @@ function renderStk(){
   layer.querySelectorAll('textarea[data-pi]').forEach(t=>{const it=list[+t.dataset.pi];t.value=it&&it.txt||''});
  });
  if(ch)saveDay(S.d);
- applyFonts();fitInputs();
+ applyFonts();fitInputs();lockFields();
 }
 function stkSave(){saveDay(S.d)}
 main.addEventListener('beforeinput',e=>{const t=e.target;if(t&&'value' in t)t._had=!!t.value},true);
