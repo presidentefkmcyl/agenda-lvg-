@@ -353,6 +353,18 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
 .mood button.on{opacity:1;transform:scale(1.2)}
 .dw .moonw{font:600 15px Quicksand,sans-serif;color:var(--mute);vertical-align:4px}
 .mmh{font-family:Pacifico,cursive!important;font-weight:400!important;color:var(--pink)}
+/* Pestañas día anterior/siguiente (v40) */
+.pest{position:fixed;top:46%;z-index:30;width:34px;padding:14px 0;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 13px Quicksand,system-ui,sans-serif;color:#fff;background:#e9809c;box-shadow:0 2px 6px rgba(0,0,0,.18);cursor:pointer;touch-action:manipulation}
+.pest[hidden]{display:none}
+.pest span{writing-mode:vertical-rl;letter-spacing:.5px;white-space:nowrap}
+.pest i{font-style:normal;font-size:18px;line-height:1}
+.pest.pl{left:0;border-radius:0 12px 12px 0;background:#6fbfa6;color:#fff}
+.pest.pr{right:0;border-radius:12px 0 0 12px}
+.pest.pl span{transform:rotate(180deg)}
+.pest:active{filter:brightness(.93)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pest{background:#5a3440;color:#fbe3ea}:root:not([data-theme=light]) .pest.pl{background:#2d4d44;color:#d6f3ea}}
+:root[data-theme=dark] .pest{background:#5a3440;color:#fbe3ea}:root[data-theme=dark] .pest.pl{background:#2d4d44;color:#d6f3ea}
+@media print{.pest{display:none}}
 </style>
 <script>try{var t=localStorage.getItem('lvg-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -386,6 +398,7 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
 </header>
 
 <main id="main" aria-live="polite"></main>
+<button class="pest pl" id="pestp" hidden aria-label="Día anterior"></button><button class="pest pr" id="pestn" hidden aria-label="Día siguiente"></button>
 
 <footer class="foot">
  <span class="st" id="status" data-s="load">Abriendo…</span>
@@ -395,7 +408,7 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
  <button class="bk gold" id="acb">Sincronizar dispositivos</button><span id="sytx"></span>
- <span class="ver">Versión 39</span>
+ <span class="ver">Versión 40</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Con <b>Sincronizar dispositivos</b> entras con tu correo y una contraseña en el móvil y en el iPad, y los cambios pasan solos de uno a otro cuando hay internet. Si prefieres no usar cuenta, para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -1037,7 +1050,7 @@ function render(scroll){
  else if(S.view==='m'){titleEl.textContent=cap(MES[S.m])+' '+S.y;renderMonth()}
  else{const dt=P(S.d);titleEl.textContent=dt.getDate()+' '+MES[dt.getMonth()].slice(0,3)+' '+dt.getFullYear();renderDay();
   const k=S.d;loadInk(k).then(()=>{if(S.d===k&&S.view==='d')drawAll()})}
- $('#prev').disabled=!target(-1);$('#next').disabled=!target(1);
+ $('#prev').disabled=!target(-1);$('#next').disabled=!target(1);pestUp();
  if(scroll)window.scrollTo(0,0);
 }
 function refresh(curChanged){
@@ -1065,6 +1078,8 @@ function target(n){
 }
 function step(n){const t=target(n);if(t)go(t)}
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+function pestUp(){[['#pestp',-1],['#pestn',1]].forEach(([id,n])=>{const b=$(id);if(!b)return;const t=S.view==='d'&&target(n);b.hidden=!t;if(!t)return;const dt=P(t.slice(2));b.innerHTML=(n<0?'<i>‹</i>':'')+'<span>'+dt.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','')+' '+dt.getDate()+'</span>'+(n>0?'<i>›</i>':'')})}
+$('#pestp').onclick=()=>flip(-1);$('#pestn').onclick=()=>flip(1);
 $('#home').onclick=()=>go('y-'+S.y);
 $('#today').onclick=()=>gDay(clampK(todayK()));
 document.querySelectorAll('.top .seg button').forEach(b=>b.onclick=()=>{
