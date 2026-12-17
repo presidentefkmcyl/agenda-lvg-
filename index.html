@@ -245,6 +245,10 @@ body:not([data-mode=kb]) .pi textarea{pointer-events:none}
 .evf .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}
 .evf .lnk{min-height:44px;padding:0 10px;color:var(--mute);text-decoration:underline;background:none;border:0;font:15px Jost,sans-serif}
 .evf .hint{margin:0;font-size:13px;color:var(--mute);font-weight:400}
+#acs[data-m=out] [data-show]:not([data-show~=out]),#acs[data-m=in] [data-show]:not([data-show~=in]),#acs[data-m=check] [data-show]:not([data-show~=check]),#acs[data-m=sent] [data-show]:not([data-show~=sent]),#acs[data-m=pw] [data-show]:not([data-show~=pw]){display:none}
+#acerr{margin:0;min-height:1.2em;font-size:14px;color:var(--pink)}
+#acs p.txt{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+#sytx{font-size:13px}
 .stq{display:block;width:100%;min-height:44px;margin:4px 0 10px;border:1px solid var(--line);border-radius:999px;padding:0 18px;background:var(--soft);color:var(--ink);font:16px Jost,sans-serif;outline:none}
 .stq:focus{border-color:var(--gold)}
 .stnone{grid-column:1/-1;color:var(--mute);font-size:15px;margin:10px 4px}
@@ -300,6 +304,21 @@ body[data-mode=pen],body[data-mode=dr],body[data-mode=hl],body[data-mode=er]{ove
 .pad canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media (max-width:600px){.dhead .tools{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:40px}}
 #themesel{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin-left:6px}
+.moonw{font-size:1.05em;gap:8px;margin-left:12px;vertical-align:-10px}
+.moon{width:34px;height:34px}
+.efm{margin:10px 0 2px;padding:10px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);max-width:62ch;font-size:14px;line-height:1.45}
+.efm p{margin:0}.efm b{color:var(--gold);font-weight:600;margin-right:4px}
+.efm .fr{margin-top:6px;font-family:Caveat,cursive;font-size:20px;line-height:1.2;color:var(--pink)}
+.td .tb{flex:none;margin:0 6px 0 0;width:32px;height:32px}
+@keyframes flo-l{to{transform:perspective(1800px) rotateY(-28deg) translateX(-10%);opacity:0}}
+@keyframes flo-r{to{transform:perspective(1800px) rotateY(28deg) translateX(10%);opacity:0}}
+@keyframes fli-l{from{transform:perspective(1800px) rotateY(22deg) translateX(8%);opacity:0}}
+@keyframes fli-r{from{transform:perspective(1800px) rotateY(-22deg) translateX(-8%);opacity:0}}
+.view.flipout-l{transform-origin:left center;animation:flo-l .2s ease-in forwards}
+.view.flipout-r{transform-origin:right center;animation:flo-r .2s ease-in forwards}
+.view.flipin-l{transform-origin:right center;animation:fli-l .38s cubic-bezier(.2,.7,.3,1)}
+.view.flipin-r{transform-origin:left center;animation:fli-r .38s cubic-bezier(.2,.7,.3,1)}
+html,body{overscroll-behavior-x:none}
 </style>
 <script>try{var t=localStorage.getItem('lvg-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -341,19 +360,39 @@ body[data-mode=pen],body[data-mode=dr],body[data-mode=hl],body[data-mode=er]{ove
  <button class="bk gold" id="bk">Guardar copia en iCloud</button>
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
- <span class="ver">Versión 36</span>
+ <button class="bk gold" id="acb">Sincronizar dispositivos</button><span id="sytx"></span>
+ <span class="ver">Versión 37</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
- <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
+ <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Con <b>Sincronizar dispositivos</b> entras con tu correo y una contraseña en el móvil y en el iPad, y los cambios pasan solos de uno a otro cuando hay internet. Si prefieres no usar cuenta, para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
 <div id="toast" role="status"></div>
 <div class="fmenu" id="fmenu" role="listbox" aria-label="Letras" hidden></div>
 <aside class="tray" id="cis" aria-label="Traer del Calendario" aria-hidden="true">
- <header><h2>Traer del Calendario</h2><button class="x" id="cix" aria-label="Cerrar">×</button></header>
+ <header><h2>Calendario del iPhone</h2><button class="x" id="cix" aria-label="Cerrar">×</button></header>
  <div class="evf">
-  <p class="hint">Usa primero el atajo «Calendario a agenda» en tu iPhone o iPad. Luego pega aquí lo que ha copiado.</p>
+  <div class="acts" style="margin:0 0 6px"><button class="cvb" id="cidia" type="button">Pasar este día al Calendario</button></div>
+  <p class="hint">Crea una cita en tu Calendario por cada hora escrita, con aviso 15 minutos antes (o el aviso que le hayas puesto con la campanita).</p>
+  <p class="hint" style="margin-top:14px"><b>Traer citas del Calendario a la agenda:</b> usa primero el atajo «Calendario a agenda» en tu iPhone o iPad. Luego pega aquí lo que ha copiado.</p>
   <label>Citas copiadas<textarea id="citx" rows="6" style="border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--paper);color:var(--ink);font:15px Jost,sans-serif;resize:vertical" placeholder="2027-01-05 09:00 | Dentista"></textarea></label>
   <div class="acts"><button class="cvb" id="cigo" type="button">Pasar a la agenda</button><button class="lnk" id="cipaste" type="button">Pegar</button></div>
  </div>
+</aside>
+<aside class="tray" id="acs" aria-label="Sincronizar dispositivos" aria-hidden="true" data-m="out">
+ <header><h2>Sincronizar dispositivos</h2><button class="x" id="acx" aria-label="Cerrar">×</button></header>
+ <form class="evf" onsubmit="return false">
+  <p class="txt" data-show="out">Entra con el mismo correo y contraseña en todos tus dispositivos. Lo que ya tienes aquí se sube a tu cuenta y se junta con lo de los demás.</p>
+  <label data-show="out">Correo<input id="acem" type="email" autocomplete="username" inputmode="email" autocapitalize="off" placeholder="tu@correo.com"></label>
+  <label data-show="out">Contraseña<input id="acpw" type="password" autocomplete="current-password" placeholder="Al menos 8 caracteres"></label>
+  <div class="acts" data-show="out"><button class="cvb" id="acin" type="button">Entrar</button><button class="lnk" id="acup" type="button">Crear cuenta</button><button class="lnk" id="acfg" type="button">He olvidado la contraseña</button></div>
+  <p class="txt" data-show="check">Te hemos enviado un correo. Ábrelo y pulsa el enlace para confirmar la cuenta. Después vuelve aquí y pulsa <b>Entrar</b>.</p>
+  <p class="txt" data-show="sent">Te hemos enviado un correo para cambiar la contraseña. Pulsa el enlace y escribe la nueva; después entra aquí con ella.</p>
+  <div class="acts" data-show="check sent"><button class="cvb" type="button" data-acm="out">Volver</button></div>
+  <p class="txt" data-show="in">Has entrado como <b id="acmail"></b>. Tus cambios se guardan en este dispositivo y se sincronizan solos cuando hay conexión.</p>
+  <div class="acts" data-show="in"><button class="cvb" id="acnow" type="button">Sincronizar ahora</button><button class="lnk" id="acchg" type="button">Cambiar contraseña</button><button class="lnk" id="acout" type="button">Cerrar sesión</button></div>
+  <label data-show="pw">Nueva contraseña<input id="acnp" type="password" autocomplete="new-password" placeholder="Al menos 8 caracteres"></label>
+  <div class="acts" data-show="pw"><button class="cvb" id="acnpgo" type="button">Guardar contraseña</button></div>
+  <p id="acerr" role="alert"></p>
+ </form>
 </aside>
 <aside class="tray" id="evs" aria-label="Aviso y Calendario" aria-hidden="true">
  <header><h2>Aviso y Calendario</h2><button class="x" id="evx" aria-label="Cerrar">×</button></header>
@@ -659,11 +698,13 @@ function saveDay(k){
  if(d&&!has(k)){delete S.days[k];S.gone[k]=now}else if(d){d.u=now;delete S.gone[k]}
  queue('gone',()=>KV.set('gone',clone(S.gone)));
  queue('days',()=>KV.set('days',clone(S.days)));
+ SYNC.mark('d:'+k);
 }
 function saveInk(k,s){
  const d=dd(k);d.n[s]=(S.ink[k]&&S.ink[k][s]||[]).length;
  saveDay(k);
  S.ink[k].u=Date.now();
+ SYNC.mark('i:'+k);
  queue('i'+k,()=>{const i=S.ink[k];return SECS.some(x=>i[x].length)?KV.set('ink-'+k,clone(i)):KV.del('ink-'+k)});
 }
 async function loadInk(k){
@@ -711,6 +752,7 @@ async function importData(file){
  await KV.set('lib',clone(S.lib));
  await KV.set('days',clone(S.days));await KV.set('gone',clone(S.gone));S.undo=[];
  render(false);
+ SYNC.markAll().then(()=>SYNC.run());
  toast(nDays||nInk?`Copia cargada: ${nDays} día${nDays===1?'':'s'} actualizado${nDays===1?'':'s'}`+(nInk?` y ${nInk} con escritura a mano`:''):'Ya tenías todo al día');
 }
 function showBackup(){const el=$('#lastbk'),v=lsGet('lastExport');if(!el)return;if(!v){el.textContent='Aún no has guardado ninguna copia';return}const d=new Date(v);el.textContent='Última copia: '+d.getDate()+' '+MES[d.getMonth()].slice(0,3)+', '+p2(d.getHours())+':'+p2(d.getMinutes())}
@@ -816,6 +858,54 @@ const ASTRO={
 '2027-12-22':'Solsticio de invierno: la noche más larga del año',
 '2027-12-23':'Úrsidas: lluvia de estrellas'};
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.3L22 12l-7.8 2.7L12 22l-2.2-7.3L2 12l7.8-2.7z"/></svg>';
+const EFEM={
+'01-01':'2002: el euro empieza a circular en España.','01-02':'1492: los Reyes Católicos entran en Granada.','01-03':'1959: Alaska se convierte en el estado 49 de EE. UU.','01-04':'1643: nace Isaac Newton (calendario actual).','01-05':'Noche de cabalgatas: los Reyes Magos recorren las calles.','01-06':'1412: nace Juana de Arco, según la tradición.','01-07':'1610: Galileo ve por primera vez las lunas de Júpiter.','01-08':'1942: nace Stephen Hawking.','01-09':'2007: Steve Jobs presenta el primer iPhone.','01-10':'1863: abre en Londres el primer metro del mundo.','01-11':'1922: primera inyección de insulina a un paciente con diabetes.','01-12':'1876: nace Jack London, autor de «La llamada de lo salvaje».','01-13':'1898: Émile Zola publica su famoso «Yo acuso».','01-14':'1875: nace Albert Schweitzer, médico y premio Nobel de la Paz.','01-15':'2001: nace Wikipedia.','01-16':'1605: sale a la venta la primera parte de «El Quijote».','01-17':'1706: nace Benjamin Franklin, el del pararrayos.','01-18':'1882: nace A. A. Milne, padre de Winnie the Pooh.','01-19':'1809: nace Edgar Allan Poe.','01-20':'1920: nace el cineasta Federico Fellini.','01-21':'1976: el Concorde hace su primer vuelo comercial.','01-22':'1561: nace el filósofo Francis Bacon.','01-23':'1832: nace el pintor Édouard Manet.','01-24':'1848: encuentran oro en California y empieza la fiebre del oro.','01-25':'1882: nace Virginia Woolf.','01-26':'1788: llegan los primeros barcos británicos a Australia.','01-27':'1756: nace Mozart.','01-28':'1813: se publica «Orgullo y prejuicio».','01-29':'1886: Karl Benz patenta el primer automóvil.','01-30':'1969: los Beatles dan su último concierto, en una azotea de Londres.','01-31':'1797: nace el compositor Franz Schubert.',
+'02-01':'1884: se publica el primer fascículo del diccionario de Oxford.','02-02':'Día de la Marmota: si ve su sombra, quedan 6 semanas de invierno.','02-03':'1809: nace el compositor Felix Mendelssohn.','02-04':'2004: nace Facebook.','02-05':'1919: Chaplin y otros artistas fundan United Artists.','02-06':'1952: Isabel II se convierte en reina.','02-07':'1812: nace Charles Dickens.','02-08':'1828: nace Julio Verne.','02-09':'1964: los Beatles actúan en el show de Ed Sullivan.','02-10':'1996: el ordenador Deep Blue gana por primera vez una partida a Kaspárov.','02-11':'1847: nace Thomas Edison.','02-12':'1809: Darwin y Lincoln nacen el mismo día.','02-13':'Día Mundial de la Radio.','02-14':'San Valentín.','02-15':'1564: nace Galileo Galilei.','02-16':'1923: Howard Carter abre la cámara funeraria de Tutankamón.','02-17':'1904: se estrena la ópera «Madama Butterfly».','02-18':'1930: se descubre Plutón.','02-19':'1473: nace Copérnico.','02-20':'1962: John Glenn da la vuelta a la Tierra en órbita.','02-21':'Día Internacional de la Lengua Materna.','02-22':'1857: nace Heinrich Hertz, el de los hercios.','02-23':'1685: nace el compositor Händel.','02-24':'1955: nace Steve Jobs.','02-25':'1841: nace el pintor Renoir.','02-26':'1802: nace Victor Hugo.','02-27':'1902: nace John Steinbeck.','02-28':'1953: Watson y Crick anuncian en un pub que han descubierto la doble hélice del ADN.',
+'03-01':'1872: Yellowstone, primer parque nacional del mundo.','03-02':'1969: el Concorde vuela por primera vez.','03-03':'1847: nace Graham Bell.','03-04':'1678: nace Vivaldi, el de «Las cuatro estaciones».','03-05':'1946: Churchill habla del «telón de acero».','03-06':'1475: nace Miguel Ángel.','03-07':'1876: Graham Bell patenta el teléfono.','03-08':'Día Internacional de la Mujer.','03-09':'1959: se presenta la muñeca Barbie.','03-10':'1876: primera llamada telefónica de la historia.','03-11':'1702: sale el primer diario inglés, el Daily Courant.','03-12':'1989: Tim Berners-Lee propone lo que sería la web.','03-13':'1781: William Herschel descubre Urano.','03-14':'Día de Pi (3,14) y nacimiento de Einstein en 1879.','03-15':'44 a. C.: los idus de marzo, asesinato de Julio César.','03-16':'1926: Goddard lanza el primer cohete de combustible líquido.','03-17':'San Patricio: el mundo se viste de verde.','03-18':'1965: Alekséi Leónov hace el primer paseo espacial.','03-19':'San José y Día del Padre en España.','03-20':'1852: se publica «La cabaña del tío Tom».','03-21':'Día Mundial de la Poesía y nacimiento de Bach en 1685.','03-22':'Día Mundial del Agua.','03-23':'Día Meteorológico Mundial.','03-24':'1882: Robert Koch anuncia el bacilo de la tuberculosis.','03-25':'1655: Huygens descubre Titán, la luna de Saturno.','03-26':'1953: Jonas Salk anuncia la vacuna contra la polio.','03-27':'Día Mundial del Teatro.','03-28':'1515: nace Santa Teresa de Jesús.','03-29':'1974: unos campesinos chinos encuentran los guerreros de terracota.','03-30':'1853: nace Van Gogh.','03-31':'1889: se inaugura la Torre Eiffel.',
+'04-01':'1976: se funda Apple. En el mundo anglosajón, día de bromas.','04-02':'1805: nace Hans Christian Andersen. Día del Libro Infantil.','04-03':'1973: primera llamada desde un teléfono móvil.','04-04':'1975: se funda Microsoft.','04-05':'1722: un explorador neerlandés llega a la Isla de Pascua.','04-06':'1896: empiezan en Atenas los primeros Juegos Olímpicos modernos.','04-07':'Día Mundial de la Salud.','04-08':'1820: aparece en la isla de Milos la Venus de Milo.','04-09':'1959: la NASA presenta a sus primeros siete astronautas.','04-10':'1912: el Titanic zarpa de Southampton.','04-11':'1970: despega el Apolo 13.','04-12':'1961: Yuri Gagarin, primer ser humano en el espacio.','04-13':'1970: «Houston, hemos tenido un problema».','04-14':'1912: el Titanic choca con un iceberg por la noche.','04-15':'1452: nace Leonardo da Vinci.','04-16':'1889: nace Charles Chaplin.','04-17':'1964: se presenta el Ford Mustang.','04-18':'1930: la BBC dice en las noticias que «no hay noticias» y pone música.','04-19':'1987: los Simpson aparecen por primera vez en televisión.','04-20':'1972: el Apolo 16 aluniza.','04-21':'753 a. C.: fecha legendaria de la fundación de Roma.','04-22':'Día de la Tierra.','04-23':'Día del Libro: recordamos a Cervantes y Shakespeare.','04-24':'1990: se lanza el telescopio espacial Hubble.','04-25':'1953: la revista Nature publica la doble hélice del ADN.','04-26':'1564: bautizan a William Shakespeare.','04-27':'1791: nace Samuel Morse, el del código.','04-28':'1789: estalla el motín de la Bounty.','04-29':'Día Internacional de la Danza.','04-30':'1777: nace el matemático Gauss.',
+'05-01':'Día del Trabajo. 1851: abre la Gran Exposición de Londres.','05-02':'1808: Madrid se levanta el Dos de Mayo.','05-03':'1469: nace Maquiavelo.','05-04':'Día de Star Wars: «May the 4th be with you».','05-05':'1961: Alan Shepard, primer estadounidense en el espacio.','05-06':'1840: entra en uso el primer sello, el Penny Black.','05-07':'1824: se estrena la Novena Sinfonía de Beethoven.','05-08':'1886: según la tradición, se sirve la primera Coca-Cola.','05-09':'Día de Europa.','05-10':'1869: se completa el primer ferrocarril que cruza EE. UU.','05-11':'1904: nace Salvador Dalí.','05-12':'1820: nace Florence Nightingale. Día de la Enfermería.','05-13':'1950: primer Gran Premio de Fórmula 1, en Silverstone.','05-14':'1796: Edward Jenner pone la primera vacuna.','05-15':'San Isidro en Madrid. 1940: abre el primer McDonald\'s.','05-16':'1929: primera entrega de los Óscar.','05-17':'Día de Internet.','05-18':'Día Internacional de los Museos.','05-19':'1910: la Tierra pasa por la cola del cometa Halley.','05-20':'1873: Levi Strauss patenta los vaqueros.','05-21':'1927: Lindbergh aterriza en París tras cruzar el Atlántico solo.','05-22':'1859: nace Arthur Conan Doyle, padre de Sherlock Holmes.','05-23':'1707: nace Linneo, el que puso nombre a las especies.','05-24':'1844: Morse envía el primer telegrama.','05-25':'1977: se estrena «La guerra de las galaxias».','05-26':'1897: se publica «Drácula».','05-27':'1937: se inaugura el puente Golden Gate.','05-28':'1908: nace Ian Fleming, creador de James Bond.','05-29':'1953: Hillary y Tenzing llegan a la cima del Everest.','05-30':'Día de Canarias.','05-31':'Día Mundial sin Tabaco.',
+'06-01':'1980: nace la cadena CNN.','06-02':'1953: coronación de Isabel II.','06-03':'1965: Ed White, primer paseo espacial estadounidense.','06-04':'1896: Henry Ford prueba su primer coche.','06-05':'Día Mundial del Medio Ambiente.','06-06':'1944: desembarco de Normandía.','06-07':'1494: se firma el Tratado de Tordesillas.','06-08':'Día Mundial de los Océanos.','06-09':'1934: debuta el Pato Donald.','06-10':'2003: despega el robot Spirit rumbo a Marte.','06-11':'1910: nace Jacques Cousteau.','06-12':'1942: Ana Frank recibe su diario por su cumpleaños.','06-13':'1983: la Pioneer 10 pasa más allá de Neptuno.','06-14':'Día Mundial del Donante de Sangre.','06-15':'1215: se firma la Carta Magna.','06-16':'1963: Valentina Tereshkova, primera mujer en el espacio.','06-17':'1885: la Estatua de la Libertad llega a Nueva York en barco.','06-18':'1983: Sally Ride, primera astronauta estadounidense.','06-19':'1623: nace Blaise Pascal.','06-20':'1975: se estrena «Tiburón».','06-21':'Día de la Música.','06-22':'1633: Galileo es obligado a retractarse.','06-23':'Noche de San Juan.','06-24':'1947: un piloto describe los primeros «platillos volantes».','06-25':'1903: nace George Orwell.','06-26':'1997: se publica el primer libro de Harry Potter.','06-27':'1967: primer cajero automático, en Londres.','06-28':'1491: nace Enrique VIII.','06-29':'1900: nace Antoine de Saint-Exupéry, autor de «El principito».','06-30':'1908: explosión de Tunguska, en Siberia.',
+'07-01':'1979: sale a la venta el primer Walkman.','07-02':'1937: Amelia Earhart desaparece sobre el Pacífico.','07-03':'1883: nace Franz Kafka.','07-04':'1776: independencia de Estados Unidos.','07-05':'1996: nace la oveja Dolly.','07-06':'1907: nace Frida Kahlo.','07-07':'San Fermín.','07-08':'1947: el famoso incidente de Roswell.','07-09':'1816: independencia de Argentina.','07-10':'1856: nace Nikola Tesla.','07-11':'1960: se publica «Matar a un ruiseñor».','07-12':'1904: nace Pablo Neruda.','07-13':'1985: conciertos Live Aid.','07-14':'1789: toma de la Bastilla.','07-15':'1606: nace Rembrandt.','07-16':'1969: despega el Apolo 11 hacia la Luna.','07-17':'1955: abre Disneyland.','07-18':'1918: nace Nelson Mandela.','07-19':'1903: termina el primer Tour de Francia.','07-20':'1969: Armstrong pisa la Luna.','07-21':'1899: nace Ernest Hemingway.','07-22':'1933: Wiley Post da la vuelta al mundo volando solo.','07-23':'1903: Ford vende su primer coche.','07-24':'1911: Hiram Bingham llega a Machu Picchu.','07-25':'Santiago Apóstol. 1978: nace Louise Brown, la primera bebé probeta.','07-26':'1856: nace George Bernard Shaw.','07-27':'1940: debuta Bugs Bunny.','07-28':'1750: muere Johann Sebastian Bach.','07-29':'1958: se crea la NASA.','07-30':'1930: Uruguay gana el primer Mundial de fútbol.','07-31':'Cumpleaños de Harry Potter y de J. K. Rowling.',
+'08-01':'1981: empieza a emitir MTV.','08-02':'1932: se descubre el positrón, la primera antipartícula.','08-03':'1492: Colón zarpa de Palos.','08-04':'1901: nace Louis Armstrong.','08-05':'1930: nace Neil Armstrong.','08-06':'1991: se publica la primera página web.','08-07':'1974: Philippe Petit cruza entre las Torres Gemelas por un cable.','08-08':'Día Internacional del Gato.','08-09':'1173: empiezan a construir la torre de Pisa.','08-10':'1793: abre el Museo del Louvre.','08-11':'1877: Asaph Hall descubre Deimos, luna de Marte.','08-12':'1981: IBM presenta su ordenador personal.','08-13':'1899: nace Alfred Hitchcock.','08-14':'1945: se anuncia el fin de la Segunda Guerra Mundial en el Pacífico.','08-15':'1969: empieza el festival de Woodstock.','08-16':'1977: muere Elvis Presley.','08-17':'1978: primer cruce del Atlántico en globo.','08-18':'1868: se descubre el helio durante un eclipse.','08-19':'Día Mundial de la Fotografía.','08-20':'1977: despega la sonda Voyager 2.','08-21':'1911: roban la Mona Lisa del Louvre.','08-22':'1864: se firma el primer Convenio de Ginebra, origen de la Cruz Roja.','08-23':'1966: primera foto de la Tierra tomada desde la Luna.','08-24':'2006: Plutón deja de ser planeta.','08-25':'1609: Galileo enseña su telescopio en Venecia.','08-26':'1743: nace Lavoisier, padre de la química moderna.','08-27':'1859: primer pozo de petróleo, en Pensilvania.','08-28':'1963: Martin Luther King da el discurso «Tengo un sueño».','08-29':'1958: nace Michael Jackson.','08-30':'1797: nace Mary Shelley, autora de «Frankenstein».','08-31':'1897: Edison patenta el kinetoscopio.',
+'09-01':'1985: encuentran los restos del Titanic.','09-02':'1666: gran incendio de Londres.','09-03':'1976: la sonda Viking 2 aterriza en Marte.','09-04':'1998: se funda Google.','09-05':'1977: despega la sonda Voyager 1.','09-06':'1522: la nao Victoria de Elcano completa la primera vuelta al mundo.','09-07':'1822: independencia de Brasil.','09-08':'1966: primer episodio de Star Trek.','09-09':'1947: el primer «bug» informático era una polilla de verdad.','09-10':'2008: se pone en marcha el acelerador LHC.','09-11':'Diada de Cataluña.','09-12':'1940: unos chicos descubren las pinturas de Lascaux.','09-13':'1916: nace Roald Dahl.','09-14':'1959: la Luna 2, primera nave en llegar a la Luna.','09-15':'1890: nace Agatha Christie.','09-16':'1620: zarpa el Mayflower.','09-17':'1991: se publica la primera versión de Linux.','09-18':'1851: primer número de The New York Times.','09-19':'1991: encuentran a Ötzi, el hombre del hielo.','09-20':'1519: Magallanes zarpa de Sanlúcar de Barrameda.','09-21':'Día Internacional de la Paz. 1937: se publica «El hobbit».','09-22':'1791: nace Michael Faraday.','09-23':'1846: se descubre Neptuno.','09-24':'1896: nace F. Scott Fitzgerald.','09-25':'1513: Núñez de Balboa ve el océano Pacífico.','09-26':'1580: Francis Drake completa su vuelta al mundo.','09-27':'Día Mundial del Turismo. 1825: primer tren de pasajeros.','09-28':'1928: Fleming descubre la penicilina.','09-29':'1547: nace Miguel de Cervantes.','09-30':'Día Internacional de la Traducción.',
+'10-01':'1971: abre Walt Disney World.','10-02':'1950: primera tira de Peanuts, la de Snoopy.','10-03':'1990: reunificación de Alemania.','10-04':'1957: se lanza el Sputnik, primer satélite artificial.','10-05':'1962: sale «Love Me Do», el primer single de los Beatles.','10-06':'1927: «El cantor de jazz», primera película hablada.','10-07':'1959: primeras fotos de la cara oculta de la Luna.','10-08':'Día Mundial del Pulpo.','10-09':'1940: nace John Lennon.','10-10':'1813: nace Giuseppe Verdi.','10-11':'1968: despega el Apolo 7.','10-12':'Fiesta Nacional y día del Pilar. 1492: Colón llega a América.','10-13':'1884: Greenwich se elige como meridiano cero.','10-14':'1947: Chuck Yeager rompe la barrera del sonido.','10-15':'1997: despega la sonda Cassini rumbo a Saturno.','10-16':'1854: nace Oscar Wilde.','10-17':'1933: Einstein llega a Estados Unidos.','10-18':'1867: EE. UU. compra Alaska a Rusia.','10-19':'Día Mundial contra el Cáncer de Mama.','10-20':'1973: se inaugura la Ópera de Sídney.','10-21':'1879: Edison prueba con éxito su bombilla.','10-22':'1797: primer salto en paracaídas.','10-23':'2001: Apple presenta el iPod.','10-24':'Día de las Naciones Unidas.','10-25':'1881: nace Pablo Picasso.','10-26':'1863: se funda la Federación Inglesa de Fútbol.','10-27':'1904: abre el metro de Nueva York.','10-28':'1886: se inaugura la Estatua de la Libertad.','10-29':'1969: se envía el primer mensaje por ARPANET, abuela de Internet.','10-30':'1938: «La guerra de los mundos» en la radio asusta a medio EE. UU.','10-31':'Halloween.',
+'11-01':'Todos los Santos. 1512: se muestra el techo de la Capilla Sixtina.','11-02':'1936: la BBC empieza a emitir televisión regular.','11-03':'1957: la perra Laika viaja al espacio.','11-04':'1922: Howard Carter encuentra la tumba de Tutankamón.','11-05':'Noche de Guy Fawkes en Reino Unido.','11-06':'1869: se juega el primer partido de fútbol americano.','11-07':'1867: nace Marie Curie.','11-08':'1895: Röntgen descubre los rayos X.','11-09':'1989: cae el Muro de Berlín.','11-10':'1871: «El doctor Livingstone, supongo».','11-11':'1918: armisticio de la Primera Guerra Mundial.','11-12':'2014: la sonda Philae aterriza en un cometa.','11-13':'1850: nace Robert Louis Stevenson, autor de «La isla del tesoro».','11-14':'1840: nace Claude Monet.','11-15':'1738: nace William Herschel.','11-16':'Día Internacional de la Tolerancia.','11-17':'1869: se inaugura el canal de Suez.','11-18':'1928: debuta Mickey Mouse.','11-19':'1969: el Apolo 12 aluniza.','11-20':'Día Universal del Niño.','11-21':'1783: primer vuelo tripulado en globo.','11-22':'1995: se estrena «Toy Story».','11-23':'1963: primer episodio de «Doctor Who».','11-24':'1859: se publica «El origen de las especies».','11-25':'1844: nace Karl Benz.','11-26':'1922: Carter mira dentro de la tumba y ve «cosas maravillosas».','11-27':'1895: Alfred Nobel firma el testamento que crea los premios.','11-28':'1520: Magallanes entra en el océano Pacífico.','11-29':'1972: sale Pong, uno de los primeros videojuegos.','11-30':'1835: nace Mark Twain.',
+'12-01':'1955: Rosa Parks no cede su asiento en el autobús.','12-02':'1804: Napoleón se corona emperador.','12-03':'1967: primer trasplante de corazón.','12-04':'1791: sale The Observer, el primer periódico dominical.','12-05':'1901: nace Walt Disney.','12-06':'Día de la Constitución española (1978).','12-07':'1972: se toma la foto «La canica azul» de la Tierra.','12-08':'Día de la Inmaculada.','12-09':'1968: se presenta el ratón de ordenador en una demostración histórica.','12-10':'1901: se entregan los primeros premios Nobel.','12-11':'1946: se crea UNICEF.','12-12':'1901: Marconi recibe la primera señal de radio que cruza el Atlántico.','12-13':'1577: Francis Drake parte para dar la vuelta al mundo.','12-14':'1911: Amundsen llega al Polo Sur.','12-15':'1832: nace Gustave Eiffel.','12-16':'1770: nace Beethoven.','12-17':'1903: los hermanos Wright hacen el primer vuelo con motor.','12-18':'1892: se estrena «El cascanueces».','12-19':'1997: se estrena «Titanic».','12-20':'1951: primera electricidad producida con energía nuclear.','12-21':'1937: se estrena «Blancanieves», de Disney.','12-22':'Sorteo de la Lotería de Navidad, que se celebra desde 1812.','12-23':'1947: se presenta el transistor.','12-24':'1968: el Apolo 8 fotografía la Tierra saliendo tras la Luna.','12-25':'Navidad. 1642: nace Isaac Newton (calendario antiguo).','12-26':'1898: los Curie anuncian el descubrimiento del radio.','12-27':'1831: Darwin zarpa en el Beagle.','12-28':'Día de los Inocentes. 1895: primera sesión de cine de los Lumière.','12-29':'1959: Feynman imagina la nanotecnología en una charla.','12-30':'1865: nace Rudyard Kipling, autor de «El libro de la selva».','12-31':'Nochevieja. 1879: Edison enseña su bombilla al público.'};
+const FRASES=['Hoy vas a brillar más que la purpurina en una manualidad.','Eres capaz de todo… después del primer café.','Haz hoy lo que puedas. Lo que no, mañana tendrá nombre de tarea.','Si el plan A no funciona, el abecedario tiene 26 letras más.','Respira, sonríe y finge que lo tienes todo bajo control. Funciona.','Hoy no es un día cualquiera: es tu día, con pegatinas incluidas.','Tu única competencia es la persona que eras ayer… y quizá la cafetera.','Paso a paso se llega lejos. Corriendo, también, pero cansa más.','Lo estás haciendo mejor de lo que crees. Y con mejor letra.','La vida es corta: tacha cosas de la lista y cómete el postre.','Sé como el café: fuerte, cálida y capaz de despertar a cualquiera.','Hoy toca ser valiente, aunque sea en pijama.','No pares hasta estar orgullosa. Luego para, que también hay que descansar.','Si hoy no sale perfecto, que salga con estilo.','Eres la protagonista. Los lunes, solo actores secundarios.','Pequeños avances siguen siendo avances. Las tortugas también llegan.','Hoy, una tarea menos y una sonrisa más.','Ponle purpurina a tus problemas: no se van, pero brillan.','Tú puedes con todo. Bueno, con casi todo: los tuppers sin tapa son otro tema.','Cree en ti como cree el wifi en llegar a la otra habitación.','Que tus ganas sean más grandes que tus excusas… y que tu bolso.','Cada día es una página en blanco. Hoy, con letra bonita.','La motivación va y viene. La agenda se queda.','Organízate hoy y tu yo de mañana te mandará flores.','Recuerda beber agua. Las plantas y las campeonas lo hacen.','Eres un cielo con alguna nube. Y las nubes son bonitas.','Si te caes, que sea de risa.','No necesitas tenerlo todo claro: para eso está el subrayador.','Hoy el universo conspira a tu favor. Aunque el tráfico no se ha enterado.','Tu energía es contagiosa. Úsala con responsabilidad.','Haz algo hoy por lo que tu yo de dentro de un año te dé las gracias.','Un día sin reír es un día sin probar el chocolate. No lo permitas.','Primero, café. Luego, conquistar el mundo.','Que nada te quite las ganas de ponerte guapa para ti.','Lo bueno tarda. Lo mejor, también… pero llega.','Si alguien te dice que no puedes, enséñale tu lista de tareas tachadas.','Hoy vas a ser productiva. O por lo menos vas a parecerlo con estilo.','Eres más fuerte que el lunes por la mañana.','Rodéate de gente que te haga reír hasta que se te corra el rímel.','La felicidad también se escribe en mayúsculas y con pegatinas.','Descansar también es avanzar. Lo dice la ciencia (y el sofá).','Brilla tanto que tengan que mirarte con gafas de sol.','A veces ganas, a veces aprendes, y a veces solo comes galletas. Todo vale.','Haz de hoy una página que quieras releer.','No es magia: eres tú, con constancia.','Mañana es otra página, pero hoy todavía quedan líneas por escribir.','Sé tu propia animadora. Pompones opcionales.','Lo que siembras hoy, lo cosechas mañana. Que sean cosas bonitas.','Tus sueños no tienen fecha de caducidad. Los yogures, sí.','Hoy toca mimarte un poquito. Mañana también.','Que tu sonrisa sea la primera tarea tachada del día.','Eres como un post-it: pequeña pero imprescindible.','No dejes para mañana lo que puedes delegar hoy.','El secreto para avanzar es empezar. El secreto para empezar es el café.','Hoy, menos quejas y más purpurina.','Las mejores historias empiezan con «no sé si va a salir bien».','Tienes el poder de cambiar tu día. Empieza por la canción que pones.','Que tus problemas sean tan pequeños como tu letra en los márgenes.','Celebra las pequeñas cosas: hoy has encontrado el boli que buscabas.','Agenda llena, corazón contento. Y un hueco para la siesta.'];
+
+function hoyHTML(k){const md=k.slice(5),e=EFEM[md];const n=Math.round((P(k)-P('2026-01-01'))/864e5);const f=FRASES[((n%FRASES.length)+FRASES.length)%FRASES.length];
+ return `<div class="efm">${e?`<p><b>Tal día como hoy</b> ${e}</p>`:''}<p class="fr">«${f}»</p></div>`}
+function flip(n){const t=target(n);if(!t)return;const v=main.querySelector('.view');
+ if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches){go(t);return}
+ v.classList.add(n>0?'flipout-l':'flipout-r');
+ setTimeout(()=>{go(t);setTimeout(()=>{const nv=main.querySelector('.view');if(nv){nv.classList.add(n>0?'flipin-l':'flipin-r');setTimeout(()=>nv.classList.remove('flipin-l','flipin-r'),450)}},40)},200)}
+(function(){let sx=0,sy=0,st=0,ok=false;
+ main.addEventListener('touchstart',e=>{ok=false;if(e.touches.length!==1)return;const t=e.target;
+  if(t.closest&&t.closest('.sk,.tools,select,.bell,[data-cyc]'))return;
+  if(S.view==='d'&&pref.mode!=='kb'&&t.closest&&t.closest('.pad'))return;
+  if(Date.now()-lastPen<1500)return;
+  const p=e.touches[0];sx=p.clientX;sy=p.clientY;st=Date.now();ok=true},{passive:true});
+ main.addEventListener('touchmove',e=>{if(e.touches.length!==1)ok=false},{passive:true});
+ main.addEventListener('touchend',e=>{if(!ok)return;ok=false;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;
+  if(Date.now()-st>800||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;
+  if(document.body.classList.contains('placing'))return;
+  flip(dx<0?1:-1)},{passive:true});
+})();
+function dayIcs(k){
+ const d=S.days[k]||{},hh=d.h||{},ev=d.ev||{},out=[];
+ HRS.forEach(h=>{const t=[hh[h],hh[h+'b']].filter(Boolean).join(' · ').trim();if(!t&&!ev[h])return;
+  let e=ev[h];if(!e){const m=t.match(/^(\d{1,2})[:.](\d{2})\s*/);e={id:k+'-'+h,t:m?t.slice(m[0].length)||t:t,s:m&&+m[1]<24?String(+m[1]).padStart(2,'0')+':'+m[2]:String(h).padStart(2,'0')+':00',m:60,a:[15]}}
+  out.push(e)});
+ Object.keys(ev).filter(x=>String(x)[0]==='t').forEach(x=>out.push(ev[x]));
+ if(!out.length)return null;
+ const body=[];out.forEach(e=>{const L=makeIcs(k,e).split('\r\n');body.push(...L.slice(L.indexOf('BEGIN:VEVENT'),L.lastIndexOf('END:VEVENT')+1))});
+ return {n:out.length,txt:['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Agenda LVG//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH',...body,'END:VCALENDAR'].join('\r\n')+'\r\n'};
+}
+document.addEventListener('click',async e=>{if(!e.target.closest('#cidia'))return;
+ if(S.view!=='d'||!S.d){toast('Abre primero el día que quieres pasar');return}
+ const r=dayIcs(S.d);if(!r){toast('Este día no tiene nada escrito en el Horario');return}
+ const ok=await sendIcs('Agenda '+S.d+'.ics',r.txt);closeCal();
+ if(ok)toast(r.n===1?'1 cita lista: pulsa «Añadir» en Calendario':r.n+' citas listas: pulsa «Añadir todo» en Calendario')});
 function renderYear(){
 
  const y=S.y,hs=hol(y),tk=todayK();let out='';
@@ -850,7 +940,7 @@ function renderDay(){
  const k=S.d,dt=P(k),hn=hol(dt.getFullYear())[k],d=S.days[k]||{},tn=Math.max(TODO_MIN,(d.t||[]).length);
  main.innerHTML=`<section class="day view">
  <div class="dhead">
-  <div><p class="dw">${cap(DIA[dow(dt)])}${moonHTML(k)}</p><h2>${dt.getDate()} de ${MES[dt.getMonth()]}</h2>${hn?`<p class="dh">Festivo · ${hn}</p>`:''}${ASTRO[k]?`<p class="astro">${STAR}<span>${ASTRO[k]}</span></p>`:''}<div class="cycw">${cycHTML(k)}</div></div>
+  <div><p class="dw">${cap(DIA[dow(dt)])}${moonHTML(k)}</p><h2>${dt.getDate()} de ${MES[dt.getMonth()]}</h2>${hn?`<p class="dh">Festivo · ${hn}</p>`:''}${ASTRO[k]?`<p class="astro">${STAR}<span>${ASTRO[k]}</span></p>`:''}<div class="cycw">${cycHTML(k)}</div>${hoyHTML(k)}</div>
   <div class="tools" role="toolbar" aria-label="Herramientas de escritura">
    <div class="seg mode">${[['kb','Teclado'],['sc','Pencil a letra'],['pen','Lápiz'],['dr','Dibujo limpio'],['hl','Subrayador'],['er','Goma']].map(([v,l])=>`<button data-mode="${v}" aria-label="${l}">${ICON[v==='sc'?'cv':v==='dr'?'stk':v]}<span>${l}</span></button>`).join('')}</div>
    <div class="sw ink">${Object.keys(INK).map(c=>`<button class="dot" data-color="${c}" style="--c:var(${INK[c]})" aria-label="Tinta ${INKN[c]}"></button>`).join('')}</div>
@@ -868,7 +958,7 @@ function renderDay(){
  <div class="cols">
   <section class="card sec" data-s="h"><h3>Horario</h3><div class="pad">${HRS.map(h=>`<div class="hr"><span class="t">${p2(h)}:00<button class="bell${d.ev&&d.ev[h]?' on':''}" data-bell="${h}" type="button" aria-label="Aviso y Calendario a las ${h}:00">${BELL}</button></span><div class="ln"><input data-h="${h}" autocomplete="off" enterkeyhint="next" aria-label="${h}:00"><input data-h="${h}b" autocomplete="off" enterkeyhint="next" aria-label="${h}:00, segunda línea"></div></div>`).join('')}<div class="stk"></div><canvas></canvas></div></section>
   <div class="side">
-   <section class="card sec" data-s="t"><h3>Tareas</h3><div class="pad">${Array.from({length:tn},(_,i)=>`<div class="td"><input type="checkbox" data-ti="${i}" aria-label="Hecho"><input class="tx" data-ti="${i}" autocomplete="off" enterkeyhint="next" aria-label="Tarea ${i+1}"></div>`).join('')}<div class="stk"></div><canvas></canvas></div><button class="more" id="more">+ Añadir línea</button></section>
+   <section class="card sec" data-s="t"><h3>Tareas</h3><div class="pad">${Array.from({length:tn},(_,i)=>`<div class="td"><input type="checkbox" data-ti="${i}" aria-label="Hecho"><input class="tx" data-ti="${i}" autocomplete="off" enterkeyhint="next" aria-label="Tarea ${i+1}"><button class="bell tb${d.ev&&d.ev['t'+i]?' on':''}" data-bell="t${i}" type="button" aria-label="Aviso para la tarea ${i+1}">${BELL}</button></div>`).join('')}<div class="stk"></div><canvas></canvas></div><button class="more" id="more">+ Añadir línea</button></section>
    <section class="card sec" data-s="f"><h3>Notas</h3><div class="pad"><textarea id="free" aria-label="Notas"></textarea><div class="stk"></div><canvas></canvas></div></section>
   </div>
  </div></section>`;
@@ -932,7 +1022,7 @@ document.querySelectorAll('.top .seg button').forEach(b=>b.onclick=()=>{
 });
 main.addEventListener('click',e=>{
  if(e.target.closest('#calbtn'))return openCal();
- const bl=e.target.closest('[data-bell]');if(bl)return openEv(+bl.dataset.bell);
+ const bl=e.target.closest('[data-bell]');if(bl)return openEv(bl.dataset.bell[0]==='t'?bl.dataset.bell:+bl.dataset.bell);
  const t=e.target.closest('[data-k],[data-m],[data-mode],[data-color],[data-hcolor],[data-size],#undo,#more,#stkbtn,#conv');if(!t)return;
  if(t.dataset.k)return gDay(t.dataset.k);
  if(t.dataset.m)return gMonth(S.y,+t.dataset.m);
@@ -1329,8 +1419,8 @@ $('#fotofile').onchange=async e=>{
   document.body.classList.add('placing');toast('Toca donde quieras poner la foto');
  }catch(x){toast('No se pudo abrir esa foto')}
 };
-function cycSave(){queue('cyc',()=>KV.set('cyc',clone(CYC)))}
-function saveLib(id,src){queue('lib',()=>KV.set('lib',clone(S.lib)))}
+function cycSave(){queue('cyc',()=>KV.set('cyc',clone(CYC)));SYNC.mark('c')}
+function saveLib(id,src){queue('lib',()=>KV.set('lib',clone(S.lib)));SYNC.mark('l:'+id)}
 function fitInputs(){main.querySelectorAll('.pad input[type=text],.pad input:not([type])').forEach(i=>{i.style.fontSize='';if(i.scrollWidth<=i.clientWidth+1)return;const b=parseFloat(getComputedStyle(i).fontSize)||16;let s=b;while(s>b*.6&&i.scrollWidth>i.clientWidth+1){s-=.5;i.style.fontSize=s+'px'}})}
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.pad input'))fitInputs()});
 /* Notas: escribir en cualquier línea (teclado y Scribble) */
@@ -1403,6 +1493,220 @@ main.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.placing){S.placing=null;document.body.classList.remove('placing')}closeTray()}});
 window.addEventListener('hashchange',()=>{S.placing=null;S.sel=null;document.body.classList.remove('placing');closeTray()});
 
+/* ---------- sincronizar entre dispositivos (Supabase) ---------- */
+const SYNC=(()=>{
+ const URL0='https://jhcyxhigmeagsrfxmxlq.supabase.co',KEY='sb_publishable_ci_fD2AdkkQ3giNzXBCOCg_y45x-WSh',TB=URL0+'/rest/v1/agenda_items';
+ const LSO='sync-out',LSS='sync-sess',LSC='sync-since';
+ let sess=lsGet(LSS),out=lsGet(LSO)||{},busy=null,again=false,tPush=null,refreshing=null,pendR=false,lastOk=lsGet('sync-last')||0,state='';
+ const saveOut=()=>lsSet(LSO,out);
+ const setSess=s=>{sess=s;if(s)lsSet(LSS,s);else{try{localStorage.removeItem(LS+LSS)}catch(e){}}};
+ const msg=t=>{const s=String(t||'');
+  if(/invalid login|invalid_credentials/i.test(s))return 'Correo o contraseña incorrectos';
+  if(/not confirmed/i.test(s))return 'Antes tienes que confirmar el correo: abre el mensaje que te ha llegado y pulsa el enlace';
+  if(/already registered|already been registered|user_already_exists/i.test(s))return 'Ese correo ya tiene cuenta: pulsa Entrar';
+  if(/password.*(6|characters|weak)|weak_password/i.test(s))return 'La contraseña es muy corta o muy fácil: usa al menos 8 caracteres';
+  if(/rate|too many|security purposes/i.test(s))return 'Demasiados intentos seguidos. Espera un minuto y vuelve a probar';
+  if(/valid email|email_address_invalid|invalid.*email/i.test(s))return 'Revisa el correo, parece que tiene algún error';
+  return 'No se pudo: '+s};
+ async function auth(path,body,tok){
+  const r=await fetch(URL0+'/auth/v1/'+path,{method:path==='user'?'PUT':'POST',headers:Object.assign({apikey:KEY,'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.msg||j.error_description||j.message||j.error_code||j.error||('error '+r.status));
+  return j;
+ }
+ const keep=j=>({at:j.access_token,rt:j.refresh_token,exp:j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600)),uid:j.user&&j.user.id||(sess&&sess.uid),email:j.user&&j.user.email||(sess&&sess.email)});
+ async function token(force){
+  if(!sess)throw new Error('nologin');
+  if(!force&&sess.exp-60>Date.now()/1000)return sess.at;
+  if(!refreshing)refreshing=(async()=>{
+   try{const j=await auth('token?grant_type=refresh_token',{refresh_token:sess.rt});setSess(keep(j))}
+   catch(e){if(navigator.onLine!==false&&!/fetch|network|load/i.test(e.message)){setSess(null);ui();toast('Tienes que volver a entrar para sincronizar')}throw e}
+   finally{refreshing=null}
+  })();
+  await refreshing;return sess.at;
+ }
+ async function api(url,opt,retry){
+  const at=await token(false);
+  const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({apikey:KEY,Authorization:'Bearer '+at},opt&&opt.headers||{})}));
+  if(r.status===401&&!retry){await token(true);return api(url,opt,true)}
+  if(!r.ok)throw new Error('http '+r.status+' '+(await r.text().catch(()=>'')).slice(0,200));
+  return r;
+ }
+ /* qué hay pendiente de subir */
+ function mark(key,hint){out[key]=hint||Date.now();saveOut();if(sess){clearTimeout(tPush);tPush=setTimeout(run,2500)}}
+ async function markAll(){
+  const t=Date.now();
+  Object.keys(S.days).forEach(k=>out['d:'+k]=out['d:'+k]||t);
+  Object.keys(S.gone).forEach(k=>out['d:'+k]=out['d:'+k]||t);
+  Object.keys(S.lib).forEach(id=>out['l:'+id]=out['l:'+id]||1);
+  try{for(const key of await KV.keys())if(String(key).startsWith('ink-'))out['i:'+key.slice(4)]=out['i:'+key.slice(4)]||t}catch(e){}
+  if(CYC.s.length||CYC.u)out['c']=out['c']||t;
+  saveOut();
+ }
+ async function row(key){
+  const uid=sess.uid,t=key[0],k=key.slice(2),R=(v,u,del)=>({user_id:uid,k:key,v:del?null:v,del:!!del,u:Math.round(u||0)});
+  if(t==='d'){if(S.days[k])return R(S.days[k],S.days[k].u||0);if(S.gone[k])return R(null,S.gone[k],true);return null}
+  if(t==='i'){let i=S.ink[k];if(!i)i=await KV.get('ink-'+k);if(i&&SECS.some(x=>(i[x]||[]).length))return R(clone(i),i.u||0);return R(null,(i&&i.u)||out[key]||Date.now(),true)}
+  if(t==='l'){return S.lib[k]?R(S.lib[k],out[key]):R(null,out[key],true)}
+  if(key==='c')return R(clone(CYC),CYC.u||0);
+  return null;
+ }
+ async function push(){
+  flush();await Promise.all(Object.values(chain));
+  const snap=Object.assign({},out),keys=Object.keys(snap);if(!keys.length)return;
+  let batch=[],size=0;
+  const send=async()=>{if(!batch.length)return;
+   await api(TB+'?on_conflict=user_id,k',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(batch)});
+   batch.forEach(r=>{if(out[r.k]===snap[r.k])delete out[r.k]});saveOut();batch=[];size=0};
+  for(const key of keys){
+   const r=await row(key);
+   if(!r){if(out[key]===snap[key])delete out[key];continue}
+   const n=JSON.stringify(r).length;
+   if(batch.length&&(size+n>800000||batch.length>=40))await send();
+   batch.push(r);size+=n;
+  }
+  await send();
+ }
+ /* traer lo de los otros dispositivos */
+ async function localU(key){
+  const t=key[0],k=key.slice(2);
+  if(t==='d')return Math.max(S.days[k]&&S.days[k].u||0,S.gone[k]||0);
+  if(t==='i'){if(S.ink[k])return S.ink[k].u||0;const c=await KV.get('ink-'+k);return c&&c.u||0}
+  if(t==='l')return out[key]||(S.lib[k]?1:0);
+  if(key==='c')return CYC.u||0;
+  return 0;
+ }
+ async function pull(){
+  const since=lsGet(LSC)||'1970-01-01T00:00:00Z';let off=0,max=since,ch=0,cd=false,cl=false,cc=false;const okK=k=>/^\d{4}-\d\d-\d\d$/.test(k);
+  for(;;){
+   const r=await api(TB+'?select=k,v,del,u,updated_at&updated_at=gt.'+encodeURIComponent(since)+'&order=updated_at.asc,k.asc&limit=100&offset='+off,{});
+   const rows=await r.json();
+   for(const x of rows){
+    if(x.updated_at>max)max=x.updated_at;
+    const key=x.k,t=key[0],k=key.slice(2),ru=+x.u||0;
+    const mine=await localU(key);
+    if(ru<=mine)continue;
+    if(out[key]&&out[key]>=ru&&t==='l')continue;
+    delete out[key];
+    if(t==='d'&&okK(k)){if(x.del||!x.v){delete S.days[k];S.gone[k]=ru}else{S.days[k]=x.v;delete S.gone[k]}cd=true;ch++}
+    else if(t==='i'&&okK(k)){
+     if(x.del||!x.v){await KV.del('ink-'+k);if(S.ink[k])S.ink[k]={h:[],t:[],f:[],u:ru}}
+     else{const v=x.v;await KV.set('ink-'+k,v);if(S.ink[k])S.ink[k]={h:v.h||[],t:v.t||[],f:v.f||[],u:v.u}}
+     ch++;
+    }
+    else if(t==='l'){if(x.del||!x.v)delete S.lib[k];else if(SRC_OK.test(x.v))S.lib[k]=x.v;cl=true;ch++}
+    else if(key==='c'&&x.v&&Array.isArray(x.v.s)){CYC=x.v;cycC=null;cc=true;ch++}
+   }
+   if(rows.length<100)break;off+=rows.length;
+  }
+  saveOut();
+  if(cd){queue('days',()=>KV.set('days',clone(S.days)));queue('gone',()=>KV.set('gone',clone(S.gone)))}
+  if(cl)queue('lib',()=>KV.set('lib',clone(S.lib)));
+  if(cc)queue('cyc',()=>KV.set('cyc',clone(CYC)));
+  const d=Date.parse(max);lsSet(LSC,isNaN(d)?max:new Date(Math.max(0,d-60000)).toISOString());
+  if(ch)redraw();
+  return ch;
+ }
+ function busyEditing(){const a=document.activeElement;return document.body.dataset.drawing||(a&&main.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
+ function redraw(){if(busyEditing()){pendR=true;return}pendR=false;render(false);if(typeof renderTray==='function'&&$('#tray').classList.contains('on'))renderTray()}
+ main.addEventListener('focusout',()=>setTimeout(()=>{if(pendR&&!busyEditing())redraw()},400));
+ document.addEventListener('pointerup',()=>setTimeout(()=>{if(pendR&&!busyEditing())redraw()},400));
+ /* ciclo completo */
+ function run(){
+  if(!sess)return Promise.resolve();
+  if(busy){again=true;return busy}
+  clearTimeout(tPush);
+  busy=(async()=>{
+   setSy('run');
+   try{await pull();await push();lastOk=Date.now();lsSet('sync-last',lastOk);setSy('ok')}
+   catch(e){setSy(navigator.onLine===false||/fetch|network|load/i.test(e.message)?'off':(sess?'err':''));if(!/nologin/.test(e.message))console.warn('sync',e)}
+   finally{busy=null;if(again){again=false;setTimeout(run,500)}}
+  })();
+  return busy;
+ }
+ function setSy(s){state=s;ui()}
+ function ui(){
+  const b=$('#acb'),l=$('#sytx');if(!b||!l)return;
+  if(!sess){b.textContent='Sincronizar dispositivos';l.textContent='';return}
+  b.textContent='Cuenta';
+  const n=Object.keys(out).length,h=lastOk?(()=>{const d=new Date(lastOk);return p2(d.getHours())+':'+p2(d.getMinutes())})():'';
+  l.textContent=state==='run'?'Sincronizando…':state==='off'?'Sin conexión: se sincroniza al volver'+(n?' ('+n+' pendiente'+(n>1?'s':'')+')':''):state==='err'?'No se pudo sincronizar, se reintentará':h?'Sincronizado '+h:'';
+  const e=$('#acmail');if(e)e.textContent=sess.email||'';
+ }
+ /* ventana de la cuenta */
+ const acs=()=>$('#acs');
+ function open(mode){
+  const a=acs();a.dataset.m=mode||(sess?'in':'out');$('#acerr').textContent='';
+  a.classList.add('on');a.setAttribute('aria-hidden','false');ui();
+ }
+ function close(){const a=acs();a.classList.remove('on');a.setAttribute('aria-hidden','true')}
+ function err(t){$('#acerr').textContent=t}
+ async function login(signup){
+  const email=$('#acem').value.trim(),pw=$('#acpw').value;
+  if(!email||!pw)return err('Escribe tu correo y una contraseña');
+  if(signup&&pw.length<8)return err('Usa una contraseña de al menos 8 caracteres');
+  err(signup?'Creando la cuenta…':'Entrando…');
+  try{
+   const j=signup?await auth('signup',{email,password:pw}):await auth('token?grant_type=password',{email,password:pw});
+   if(!j.access_token){err('');acs().dataset.m='check';return}
+   await started(keep(j));
+  }catch(e){err(/fetch|network|load/i.test(e.message)?'Hace falta conexión a internet para entrar':msg(e.message))}
+ }
+ async function started(s){
+  const prev=lsGet('sync-uid');setSess(s);
+  if(prev!==s.uid){lsSet('sync-uid',s.uid);try{localStorage.removeItem(LS+LSC)}catch(e){}}
+  $('#acpw').value='';close();ui();
+  await markAll();
+  toast('Sesión iniciada. Juntando tu agenda con la de tus otros dispositivos…');
+  await run();
+  if(state==='ok')toast('Agenda sincronizada');
+ }
+ async function logout(){
+  if(!confirmLite('¿Cerrar la sesión en este dispositivo? Lo que tienes aquí se queda guardado.'))return;
+  try{await run()}catch(e){}
+  try{if(sess)await fetch(URL0+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+sess.at}})}catch(e){}
+  setSess(null);close();ui();toast('Sesión cerrada');
+ }
+ async function forgot(){
+  const email=$('#acem').value.trim();if(!email)return err('Escribe primero tu correo');
+  try{await auth('recover',{email});err('');acs().dataset.m='sent'}catch(e){err(msg(e.message))}
+ }
+ async function newPw(){
+  const pw=$('#acnp').value;if(pw.length<8)return err('Usa al menos 8 caracteres');
+  try{await auth('user',{password:pw},sess.at);$('#acnp').value='';err('');toast('Contraseña cambiada');close();run()}catch(e){err(msg(e.message))}
+ }
+ /* enlaces del correo (confirmar cuenta o cambiar contraseña) */
+ const h=location.hash.slice(1);let recovery=false,hashSess=null;
+ if(/(^|&)(access_token|error_description|error)=/.test(h)){
+  const q=new URLSearchParams(h);history.replaceState(null,'',location.pathname+location.search);
+  if(q.get('access_token')){
+   const s={at:q.get('access_token'),rt:q.get('refresh_token'),exp:+q.get('expires_at')||Math.floor(Date.now()/1000)+(+q.get('expires_in')||3600)};
+   try{const p=JSON.parse(atob(s.at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));s.uid=p.sub;s.email=p.email}catch(e){}
+   recovery=q.get('type')==='recovery';hashSess=s;
+  }else setTimeout(()=>toast('El enlace del correo no vale o ha caducado. Pide otro.'),600);
+ }
+ function boot(){
+  ui();
+  if(hashSess){const s=hashSess;hashSess=null;started(s).then(()=>{if(recovery)open('pw');else toast('Correo confirmado. Ya estás dentro')});return}
+  if(sess)run();
+ }
+ $('#acb').onclick=()=>open();
+ $('#acx').onclick=close;
+ $('#acin').onclick=()=>login(false);
+ $('#acup').onclick=()=>login(true);
+ $('#acfg').onclick=forgot;
+ $('#acout').onclick=logout;
+ $('#acnow').onclick=()=>run().then(()=>{if(state==='ok')toast('Agenda sincronizada')});
+ $('#acnpgo').onclick=newPw;
+ $('#acchg').onclick=()=>open('pw');
+ document.querySelectorAll('[data-acm]').forEach(b=>b.onclick=()=>open(b.dataset.acm));
+ /* cuándo sincronizar */
+ document.addEventListener('visibilitychange',()=>{if(!sess)return;if(document.hidden){if(Object.keys(out).length)run()}else run()});
+ window.addEventListener('online',()=>run());
+ setInterval(()=>{if(sess&&!document.hidden)run()},60000);
+ return{mark,markAll,run,ui,boot,get on(){return !!sess},get pending(){return Object.keys(out).length}};
+})();
+
 /* ---------- arranque ---------- */
 $('#bk').onclick=()=>exportData().catch(()=>toast('No se pudo crear la copia'));
 $('#rs').onclick=()=>$('#file').click();
@@ -1418,7 +1722,7 @@ setStatus('load');
   setStatus('ok');
  }catch(e){setStatus('err')}
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
- route();showBackup();
+ route();showBackup();SYNC.boot();
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:'){
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});
@@ -1429,8 +1733,9 @@ let evH=null;const evs=document.getElementById('evs');
 ['ev1','ev2'].forEach(id=>{document.getElementById(id).innerHTML=ALS.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('')});
 function openEv(h){
  evH=h;const d=S.days[S.d]||{},e=(d.ev&&d.ev[h])||null,hh=d.h||{};
- document.getElementById('evt').value=e?e.t:[hh[h],hh[h+'b']].filter(Boolean).join(' · ');
- document.getElementById('evh').value=e?e.s:(String(h).padStart(2,'0')+':00');
+ const isT=typeof h==='string';
+ document.getElementById('evt').value=e?e.t:isT?(((d.t||[])[+h.slice(1)]||{}).x||''):[hh[h],hh[h+'b']].filter(Boolean).join(' · ');
+ document.getElementById('evh').value=e?e.s:isT?'09:00':(String(h).padStart(2,'0')+':00');
  document.getElementById('evd').value=String(e?e.m:60);
  document.getElementById('ev1').value=String(e?e.a[0]:15);
  document.getElementById('ev2').value=String(e&&e.a[1]!==undefined?e.a[1]:-1);
@@ -1461,7 +1766,7 @@ async function sendIcs(name,txt){
 function readEv(){
  const d=S.days[S.d]||{},old=d.ev&&d.ev[evH];
  const a=[+document.getElementById('ev1').value,+document.getElementById('ev2').value];
- return {id:old&&old.id||(S.d+'-'+evH+'-'+Math.random().toString(36).slice(2,8)),t:document.getElementById('evt').value.trim()||'Cita',s:document.getElementById('evh').value||(String(evH).padStart(2,'0')+':00'),m:+document.getElementById('evd').value||60,a};
+ return {id:old&&old.id||(S.d+'-'+evH+'-'+Math.random().toString(36).slice(2,8)),t:document.getElementById('evt').value.trim()||'Cita',s:document.getElementById('evh').value||(typeof evH==='string'?'09:00':String(evH).padStart(2,'0')+':00'),m:+document.getElementById('evd').value||60,a};
 }
 document.getElementById('evgo').onclick=async()=>{
  if(evH===null)return;const e=readEv(),d=dd(S.d);d.ev=d.ev||{};d.ev[evH]=e;saveDay(S.d);
