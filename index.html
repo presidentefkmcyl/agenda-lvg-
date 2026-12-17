@@ -365,6 +365,32 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pest{background:#5a3440;color:#fbe3ea}:root:not([data-theme=light]) .pest.pl{background:#2d4d44;color:#d6f3ea}}
 :root[data-theme=dark] .pest{background:#5a3440;color:#fbe3ea}:root[data-theme=dark] .pest.pl{background:#2d4d44;color:#d6f3ea}
 @media print{.pest{display:none}}
+/* Tarea hecha se borra (v41) */
+.td{transition:opacity .45s ease,transform .45s ease}
+.td.bye{opacity:0;transform:translateX(40px)}
+/* Puntos de tareas (v41) */
+.pts{margin:4px 16px 10px;font:14px Quicksand,system-ui,sans-serif;color:var(--ink)}
+.pts .pz{color:var(--mute);font-size:13px}
+.pts .pr{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.pts .pr b{font:22px Pacifico,cursive;color:#d4a640}
+.pts .pr em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13px}
+.pts .bar{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;margin-top:4px}
+.pts .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f3a6bb,#e9809c);transition:width .5s ease}
+.pts.full .bar i{background:linear-gradient(90deg,#e7c76a,#d4a640)}
+.pts.full .pr b{animation:ptpop .6s ease}
+@keyframes ptpop{50%{transform:scale(1.3)}}
+.pts .hd{margin-top:6px;font-size:12.5px;color:var(--mute)}
+.pts .hd s{text-decoration-color:#e9809c}
+/* Cartel fiesta (v41) */
+#fiesta{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(30,12,20,.55);animation:fin .35s ease}
+#fiesta canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fiesta.out{opacity:0;transition:opacity .5s}
+#fiesta .cartel{position:relative;text-align:center;padding:26px 40px 22px;border-radius:22px;background:#fff7f9 radial-gradient(circle,#f9d3dc 1.5px,transparent 2px) 0 0/16px 16px;border:3px solid #d4a640;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:cpop .6s cubic-bezier(.2,1.6,.4,1);max-width:86vw}
+#fiesta small{display:block;font:15px Quicksand,sans-serif;color:#b0607a;letter-spacing:1px}
+#fiesta b{display:block;font:normal 34px Pacifico,cursive;color:#e9809c;margin:4px 0}
+#fiesta strong{display:block;font:800 46px Quicksand,sans-serif;letter-spacing:8px;color:#d4a640;text-shadow:0 2px 0 #fff}
+#fiesta span{display:block;margin-top:6px;font:600 15px Quicksand,sans-serif;color:#7a3b4c}
+@keyframes fin{from{opacity:0}}@keyframes cpop{from{transform:scale(.4) rotate(-6deg);opacity:0}}
 </style>
 <script>try{var t=localStorage.getItem('lvg-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -408,7 +434,7 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
  <button class="bk gold" id="acb">Sincronizar dispositivos</button><span id="sytx"></span>
- <span class="ver">Versión 40</span>
+ <span class="ver">Versión 41</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Con <b>Sincronizar dispositivos</b> entras con tu correo y una contraseña en el móvil y en el iPad, y los cambios pasan solos de uno a otro cuando hay internet. Si prefieres no usar cuenta, para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -715,7 +741,7 @@ function hol(y){
 /* ---------- datos ---------- */
 function dd(k){const d=S.days[k]||(S.days[k]={});d.h=d.h||{};d.t=d.t||[];d.f=d.f||'';d.n=d.n||{};return d}
 function inkCount(d){return d&&d.n?Object.values(d.n).reduce((a,b)=>a+(b||0),0):0}
-function has(k){const d=S.days[k];if(!d)return false;return Object.values(d.h||{}).some(Boolean)||!!(d.ev&&Object.keys(d.ev).length)||(d.t||[]).some(t=>t.x||t.d)||!!d.f||inkCount(d)>0||!!(d.k&&d.k.length)}
+function has(k){const d=S.days[k];if(!d)return false;return Object.values(d.h||{}).some(Boolean)||!!(d.ev&&Object.keys(d.ev).length)||(d.t||[]).some(t=>t.x||t.d)||!!d.f||inkCount(d)>0||!!(d.k&&d.k.length)||!!(d.hd&&d.hd.length)||!!d.w||!!d.mo}
 /* almacenamiento en el dispositivo (IndexedDB, con localStorage de respaldo) */
 const KV=(()=>{let p;
  const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('agenda-lvg',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -1024,7 +1050,7 @@ function renderDay(){
  <div class="cols">
   <section class="card sec" data-s="h"><h3>Horario</h3><div class="pad">${HRS.map(h=>`<div class="hr"><span class="t">${p2(h)}:00<button class="bell${d.ev&&d.ev[h]?' on':''}" data-bell="${h}" type="button" aria-label="Aviso y Calendario a las ${h}:00">${BELL}</button></span><div class="ln"><input data-h="${h}" autocomplete="off" enterkeyhint="next" aria-label="${h}:00"><input data-h="${h}b" autocomplete="off" enterkeyhint="next" aria-label="${h}:00, segunda línea"></div></div>`).join('')}<div class="stk"></div><canvas></canvas></div></section>
   <div class="side">
-   <section class="card sec" data-s="t"><h3>Tareas</h3><div class="pad">${Array.from({length:tn},(_,i)=>`<div class="td"><input type="checkbox" data-ti="${i}" aria-label="Hecho"><input class="tx" data-ti="${i}" autocomplete="off" enterkeyhint="next" aria-label="Tarea ${i+1}"><button class="bell tb${d.ev&&d.ev['t'+i]?' on':''}" data-bell="t${i}" type="button" aria-label="Aviso para la tarea ${i+1}">${BELL}</button></div>`).join('')}<div class="stk"></div><canvas></canvas></div><button class="more" id="more">+ Añadir línea</button>${xtraHTML(k)}</section>
+   <section class="card sec" data-s="t"><h3>Tareas</h3><div class="pts" id="pts"></div><div class="pad">${Array.from({length:tn},(_,i)=>`<div class="td"><input type="checkbox" data-ti="${i}" aria-label="Hecho"><input class="tx" data-ti="${i}" autocomplete="off" enterkeyhint="next" aria-label="Tarea ${i+1}"><button class="bell tb${d.ev&&d.ev['t'+i]?' on':''}" data-bell="t${i}" type="button" aria-label="Aviso para la tarea ${i+1}">${BELL}</button></div>`).join('')}<div class="stk"></div><canvas></canvas></div><button class="more" id="more">+ Añadir línea</button>${xtraHTML(k)}</section>
    <section class="card sec" data-s="f"><h3>Notas</h3><div class="pad"><textarea id="free" aria-label="Notas"></textarea><div class="stk"></div><canvas></canvas></div></section>
   </div>
  </div></section>`;
@@ -1033,7 +1059,7 @@ function renderDay(){
 function fillDay(){
  const d=S.days[S.d]||{},a=document.activeElement;
  main.querySelectorAll('input[data-h]').forEach(i=>{if(i!==a)i.value=(d.h&&d.h[i.dataset.h])||''});
- main.querySelectorAll('.td').forEach((r,i)=>{const t=(d.t||[])[i]||{},cb=r.children[0],tx=r.children[1];cb.checked=!!t.d;r.classList.toggle('done',!!t.d);if(tx!==a)tx.value=t.x||''});
+ main.querySelectorAll('.td').forEach((r,i)=>{const t=(d.t||[])[i]||{},cb=r.children[0],tx=r.children[1];cb.checked=!!t.d;r.classList.toggle('done',!!t.d);if(tx!==a)tx.value=t.x||''});setTimeout(updPts,0);
  const f=$('#free');if(f&&f!==a)f.value=d.f||'';
  applyFonts();
 }
@@ -1119,7 +1145,7 @@ main.addEventListener('input',e=>{
  const el=e.target;if(S.view!=='d')return;const k=S.d,d=dd(k);
  {const key=fkey(el);if(key&&key[0]!=='p'&&el.value&&getF(key)==='pc'&&pref.font!=='pc'&&!el._had){setF(key,pref.font);applyFonts()}}
  if(el.dataset.h){if(el.value)d.h[el.dataset.h]=el.value;else delete d.h[el.dataset.h]}
- else if(el.classList.contains('tx')){const i=+el.dataset.ti;fillT(d,i);d.t[i].x=el.value}
+ else if(el.classList.contains('tx')){const i=+el.dataset.ti;fillT(d,i);d.t[i].x=el.value;updPts()}
  else if(el.id==='free')d.f=el.value;
  else if(el.dataset.pi!==undefined){const it=(d.k||[])[+el.dataset.pi];if(!it)return;it.txt=el.value}
  else return;
@@ -1130,7 +1156,34 @@ main.addEventListener('change',e=>{
  if(el.id==='font'){pref.font=el.value;savePref();if(lastKey){setF(lastKey,el.value);applyFonts();saveDay(S.d);toast('Letra cambiada en esa línea')}return}
  if(el.type!=='checkbox'||S.view!=='d')return;
  const d=dd(S.d),i=+el.dataset.ti;fillT(d,i);d.t[i].d=el.checked;el.parentNode.classList.toggle('done',el.checked);saveDay(S.d);
+ if(el.checked){const row=el.parentNode,k=S.d;row.classList.add('bye');setTimeout(()=>{if(S.d===k&&S.view==='d'&&row.isConnected&&el.checked)delTask(i,row)},650)}
 });
+function delTask(i,row){const k=S.d,d=dd(k),cl=o=>JSON.parse(JSON.stringify(o||null));
+ S.undo.push({tdel:{d:k,i,day:cl(S.days[k]),ink:cl(S.ink[k])}});
+ const txt=(d.t[i]&&d.t[i].x||'').trim();(d.hd=d.hd||[]).push(txt||'Tarea escrita a mano');
+ const top=row.offsetTop,h=row.offsetHeight,inRow=y=>y>=top&&y<top+h;
+ const ink=strokesOf('t');for(let j=ink.length-1;j>=0;j--){const p=ink[j].p;let sy=0,n=p.length/3;for(let q=0;q<n;q++)sy+=p[q*3+1]/2;const my=n?sy/n:0;
+  if(inRow(my))ink.splice(j,1);else if(my>=top+h)for(let q=0;q<n;q++)p[q*3+1]-=2*h}
+ if(d.k)d.k=d.k.filter(x=>!(x.s==='t'&&inRow(x.y))).map(x=>{if(x.s==='t'&&x.y>=top+h)x.y-=h;return x});
+ d.t.splice(i,1);
+ ['ev','cv','ff'].forEach(m=>{const o=d[m];if(!o)return;const nw={};for(const key in o){const mm=/^t(\d+)$/.exec(key);if(!mm){nw[key]=o[key];continue}const j=+mm[1];if(j<i)nw[key]=o[key];else if(j>i)nw['t'+(j-1)]=o[key]}d[m]=nw});
+ saveDay(k);saveInk(k,'t');renderDay();drawAll();const P0=updPts();if(P0===100)fiesta();toast(P0===100?'¡100 puntos! Has hecho todas las tareas del día 🎉':'¡Tarea hecha! Llevas '+P0+' puntos · si fue sin querer, pulsa deshacer ↶')}
+function fiesta(){if(document.getElementById('fiesta'))return;const o=document.createElement('div');o.id='fiesta';
+ o.innerHTML='<canvas></canvas><div class="cartel"><small>¡Enhorabuena!</small><b>Tareas completadas</b><strong>LAURA</strong><span>⭐ 100 puntos ⭐</span></div>';document.body.appendChild(o);
+ const cv=o.querySelector('canvas'),c=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);let W,H;const rs=()=>{W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0)};rs();
+ const COL=['#f3a6bb','#e9809c','#d4a640','#ffe08a','#8fd3bd','#ffffff','#c9a7f5'],P=[];const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const boom=(x,y)=>{const col=COL[Math.random()*COL.length|0],n=60+Math.random()*30|0;for(let i=0;i<n;i++){const a=Math.PI*2*i/n,v=2+Math.random()*3.5;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:Math.random()<.2?'#fff':col})}};
+ let t0=performance.now(),last=0,run=true;
+ const close=()=>{if(!run)return;run=false;o.classList.add('out');setTimeout(()=>o.remove(),500)};o.addEventListener('click',close);setTimeout(close,6000);
+ const fr=t=>{if(!run)return;if(!red&&t-last>380&&t-t0<4800){last=t;boom(W*(.15+Math.random()*.7),H*(.12+Math.random()*.4))}
+  c.clearRect(0,0,W,H);for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.985;p.vy*=.985;p.l-=.013;if(p.l<=0){P.splice(i,1);continue}c.globalAlpha=p.l;c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,2.4,0,7);c.fill()}
+  c.globalAlpha=1;requestAnimationFrame(fr)};requestAnimationFrame(fr);if(navigator.vibrate)navigator.vibrate([60,40,60])}
+function updPts(){const el=document.getElementById('pts');if(!el||S.view!=='d')return 0;const d=S.days[S.d]||{},hd=d.hd||[],rows=[...main.querySelectorAll('.td')],ink=(S.ink[S.d]||{}).t||[];
+ const ys=ink.map(st=>{const p=st.p,n=p.length/3;let sy=0;for(let q=0;q<n;q++)sy+=p[q*3+1]/2;return n?sy/n:-1});
+ let pend=0;rows.forEach((r,i)=>{const t=(d.t||[])[i]||{};if(t.d)return;const top=r.offsetTop,h=r.offsetHeight;if((t.x||'').trim()||ys.some(y=>y>=top&&y<top+h))pend++});
+ const done=hd.length,tot=done+pend,pt=tot?Math.round(100*done/tot):0;
+ if(!tot){el.innerHTML='<span class="pz">Apunta tus tareas y gana puntos al tacharlas: si las haces todas, 100 puntos ⭐</span>';el.className='pts';return 0}
+ el.className='pts'+(pt===100?' full':'');el.innerHTML=`<div class="pr"><b>⭐ ${pt}</b><span>/100 puntos</span><em>${done} de ${tot} hechas</em></div><div class="bar"><i style="width:${pt}%"></i></div>`+(done?`<div class="hd">Hechas hoy: ${hd.map(x=>'<s>'+esc(x)+'</s>').join(' · ')}</div>`:'');return pt}
 main.addEventListener('focusin',e=>{const key=fkey(e.target);if(!key)return;lastKey=key;const sel=$('#font');if(sel){sel.value=e.target.value?getF(key):pref.font;syncF()}});
 function syncF(){const sel=$('#font'),l=$('#fbl');if(!sel||!l)return;l.dataset.font=sel.value;l.textContent='Letra: '+(FONTS[sel.value]||'')}
 const fmenu=document.getElementById('fmenu');
@@ -1158,7 +1211,7 @@ function setupInks(){
 }
 function sizeLayer(L){const r=L.pad.getBoundingClientRect(),dpr=window.devicePixelRatio||1;if(!r.width)return;{const f=L.pad.querySelector('input,textarea');L.off=f?Math.max(0,f.getBoundingClientRect().left-r.left):0}L.W=r.width;L.H=r.height;L.cv.width=Math.round(r.width*dpr);L.cv.height=Math.round(r.height*dpr);L.ctx.setTransform(dpr,0,0,dpr,0,0);drawLayer(L)}
 function isPortrait(){return innerHeight>=innerWidth}
-function drawLayer(L,extra){if(!L.W)return;if(isPortrait()){let ch=false;for(const st of strokesOf(L.s))if(!st.W){st.W=Math.round(L.W);ch=true}if(ch&&S.d)saveInk(S.d,L.s)}L.ctx.clearRect(0,0,L.W,L.H);const a=strokesOf(L.s).concat(extra?[extra]:[]);for(const st of a)if(st.m)paintHL(L,st);for(const st of a)if(!st.m)paint(L,st,1,true)}
+function drawLayer(L,extra){if(!L.W)return;if(isPortrait()){let ch=false;for(const st of strokesOf(L.s))if(!st.W){st.W=Math.round(L.W);ch=true}if(ch&&S.d)saveInk(S.d,L.s)}L.ctx.clearRect(0,0,L.W,L.H);const a=strokesOf(L.s).concat(extra?[extra]:[]);for(const st of a)if(st.m)paintHL(L,st);for(const st of a)if(!st.m)paint(L,st,1,true);if(L.s==='t'&&!extra)updPts()}
 function sxf(L,st){const W=st.W||L.W;if(W<=L.W+1)return v=>v*W/2000;const o=Math.min(L.off||0,L.W*.4),k=(L.W-o)/Math.max(1,W-o);return v=>{const x=v*W/2000;return x<=o?x:o+(x-o)*k}}
 function paintHL(L,st){const c=L.ctx,p=st.p,fx=sxf(L,st);c.save();c.globalAlpha=.45;c.strokeStyle=colors[st.c]||HLC.hy;c.lineCap='round';c.lineJoin='round';c.lineWidth=st.w;c.beginPath();c.moveTo(fx(p[0]),p[1]/2);for(let j=3;j<p.length;j+=3)c.lineTo(fx(p[j]),p[j+1]/2);if(p.length===3)c.lineTo(fx(p[0])+.1,p[1]/2);c.stroke();c.restore()}
 function drawAll(){SECS.forEach(s=>layers[s]&&drawLayer(layers[s]))}
@@ -1336,6 +1389,7 @@ function undo(){
  const op=S.undo.pop();if(!op)return toast('No hay nada que deshacer');
  if(op.txt){if(S.d===op.d&&op.txt.isConnected){op.txt.value=op.v;op.txt.dispatchEvent(new Event('input',{bubbles:true}))}else{const d=dd(op.d);const k=fkey(op.txt);if(k&&k[0]==='h'){d.h=d.h||{};d.h[k.slice(1)]=op.v;saveDay(op.d)}}return}
  if(op.stkdel){const d=dd(S.d);d.k=d.k||[];d.k.splice(Math.min(op.i,d.k.length),0,op.stkdel);renderStk();saveDay(S.d);return}
+ if(op.tdel){const z=op.tdel;if(z.day&&z.day.t&&z.day.t[z.i])z.day.t[z.i].d=false;S.days[z.d]=z.day||{};S.ink[z.d]=z.ink||{h:[],t:[],f:[]};saveDay(z.d);saveInk(z.d,'t');if(S.d===z.d&&S.view==='d'){renderDay();drawAll()}toast('Tarea recuperada');return}
  if(op.conv){S.ink[S.d]=op.conv.ink;S.days[S.d]=op.conv.day;fillDay();drawAll();SECS.forEach(x=>saveInk(S.d,x));toast('Conversión deshecha');return}
  const arr=strokesOf(op.s);
  if(op.add){const i=arr.lastIndexOf(op.add);if(i>=0)arr.splice(i,1)}
