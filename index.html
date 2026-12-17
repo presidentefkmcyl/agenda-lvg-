@@ -338,10 +338,8 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
 .efm{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:none;padding:0;border:0;background:none}
 .efm p{background:var(--soft);border-radius:18px;padding:10px 14px;font-size:14px}
 .efm p b{display:block;font:400 18px Pacifico,cursive;color:var(--pink);margin:0 0 2px}
-.efm .fr{margin:0;background:#e3f4ef;color:var(--ink);font:500 14px/1.45 Quicksand,sans-serif}
+.efm .fr{margin:0;background:#e3f4ef;color:#3a2a30;font:500 14px/1.45 Quicksand,sans-serif}
 .efm .fr:before{content:"Frase del día";display:block;font:400 18px Pacifico,cursive;color:#3d9a80;margin-bottom:2px}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .efm .fr{background:#1f2b28}}
-:root[data-theme=dark] .efm .fr{background:#1f2b28}
 @media (max-width:600px){.efm{grid-template-columns:1fr}}
 .seg button[aria-pressed=true],.seg button.on{background:var(--pink)!important;color:#fff!important}
 .xtra{padding:10px 16px 14px;display:flex;flex-direction:column;gap:8px;border-top:2px dotted var(--line)}
@@ -362,8 +360,6 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
 .pest.pr{right:0;border-radius:12px 0 0 12px}
 .pest.pl span{transform:rotate(180deg)}
 .pest:active{filter:brightness(.93)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pest{background:#5a3440;color:#fbe3ea}:root:not([data-theme=light]) .pest.pl{background:#2d4d44;color:#d6f3ea}}
-:root[data-theme=dark] .pest{background:#5a3440;color:#fbe3ea}:root[data-theme=dark] .pest.pl{background:#2d4d44;color:#d6f3ea}
 @media print{.pest{display:none}}
 /* Tarea hecha se borra (v41) */
 .td{transition:opacity .45s ease,transform .45s ease}
@@ -434,7 +430,7 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
  <button class="bk gold" id="acb">Sincronizar dispositivos</button><span id="sytx"></span>
- <span class="ver">Versión 42</span>
+ <span class="ver">Versión 43</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Con <b>Sincronizar dispositivos</b> entras con tu correo y una contraseña en el móvil y en el iPad, y los cambios pasan solos de uno a otro cuando hay internet. Si prefieres no usar cuenta, para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
