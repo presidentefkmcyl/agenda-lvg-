@@ -387,6 +387,13 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
 #fiesta strong{display:block;font:800 46px Quicksand,sans-serif;letter-spacing:8px;color:#d4a640;text-shadow:0 2px 0 #fff}
 #fiesta span{display:block;margin-top:6px;font:600 15px Quicksand,sans-serif;color:#7a3b4c}
 @keyframes fin{from{opacity:0}}@keyframes cpop{from{transform:scale(.4) rotate(-6deg);opacity:0}}
+/* Traer citas más a mano (v44) */
+.trae{display:inline-flex;align-items:center;gap:6px;padding:0 14px;background:#e9809c;border-color:#e9809c;color:#fff}
+.trae:hover{background:#d96d8a}
+@media (max-width:700px){.trae span{display:none}.trae{padding:0 12px}}
+.ci1{width:100%;min-height:52px;font-size:17px;background:#e9809c!important;border-color:#e9809c!important;color:#fff!important}
+.cimas{margin-top:10px}.cimas summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}
+.cisep{border:0;border-top:1px dashed var(--line);margin:16px 0 12px}
 </style>
 <script>try{var t=localStorage.getItem('lvg-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -416,6 +423,7 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
  <nav class="seg" aria-label="Vista">
   <button data-v="y">Año</button><button data-v="m">Mes</button><button data-v="d">Día</button>
  </nav>
+ <button class="hoy trae" id="traebtn" type="button" aria-label="Traer citas del Calendario"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M12 13v6M9.5 16.5 12 19l2.5-2.5"/></svg><span>Traer citas</span></button>
  <button class="hoy" id="today">Hoy</button>
 </header>
 
@@ -430,7 +438,7 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
  <button class="bk gold" id="acb">Sincronizar dispositivos</button><span id="sytx"></span>
- <span class="ver">Versión 43</span>
+ <span class="ver">Versión 44</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Con <b>Sincronizar dispositivos</b> entras con tu correo y una contraseña en el móvil y en el iPad, y los cambios pasan solos de uno a otro cuando hay internet. Si prefieres no usar cuenta, para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -439,11 +447,15 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
 <aside class="tray" id="cis" aria-label="Traer del Calendario" aria-hidden="true">
  <header><h2>Calendario del iPhone</h2><button class="x" id="cix" aria-label="Cerrar">×</button></header>
  <div class="evf">
-  <div class="acts" style="margin:0 0 6px"><button class="cvb" id="cidia" type="button">Pasar este día al Calendario</button></div>
-  <p class="hint">Crea una cita en tu Calendario por cada hora escrita, con aviso 15 minutos antes (o el aviso que le hayas puesto con la campanita).</p>
-  <p class="hint" style="margin-top:14px"><b>Traer citas del Calendario a la agenda:</b> usa primero el atajo «Calendario a agenda» en tu iPhone o iPad. Luego pega aquí lo que ha copiado.</p>
-  <label>Citas copiadas<textarea id="citx" rows="6" style="border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--paper);color:var(--ink);font:15px Jost,sans-serif;resize:vertical" placeholder="2027-01-05 09:00 | Dentista"></textarea></label>
+  <p class="hint" style="margin:0 0 8px"><b>Traer citas del Calendario a la agenda.</b> Usa el atajo «Calendario a agenda» y después pulsa el botón rosa.</p>
+  <button class="cvb ci1" id="cione" type="button">Pegar y pasar a la agenda</button>
+  <details class="cimas"><summary>Ver o escribir las citas copiadas</summary>
+  <label>Citas copiadas<textarea id="citx" rows="5" style="border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--paper);color:var(--ink);font:15px Jost,sans-serif;resize:vertical" placeholder="2027-01-05 09:00 | Dentista"></textarea></label>
   <div class="acts"><button class="cvb" id="cigo" type="button">Pasar a la agenda</button><button class="lnk" id="cipaste" type="button">Pegar</button></div>
+  </details>
+  <hr class="cisep">
+  <p class="hint" style="margin:0 0 6px"><b>Al revés:</b> pasa lo que tienes escrito hoy en la agenda a tu Calendario, con aviso 15 minutos antes (o el que le pusiste con la campanita).</p>
+  <div class="acts" style="margin:0"><button class="lnk" id="cidia" type="button">Pasar este día al Calendario</button></div>
  </div>
 </aside>
 <aside class="tray" id="acs" aria-label="Sincronizar dispositivos" aria-hidden="true" data-m="out">
@@ -1929,11 +1941,15 @@ document.getElementById('evgo').onclick=async()=>{
  closeEv();if(ok)toast('Pulsa «Añadir» en Calendario para guardarla con su aviso');
 };
 const cis=document.getElementById('cis');
-function openCal(){if(typeof closeTray==='function')closeTray();closeEv();document.getElementById('citx').value='';cis.classList.add('on');cis.setAttribute('aria-hidden','false');tryPaste()}
+function openCal(){if(typeof closeTray==='function')closeTray();closeEv();document.getElementById('citx').value='';const dt=cis.querySelector('.cimas');if(dt)dt.open=false;cis.classList.add('on');cis.setAttribute('aria-hidden','false');tryPaste()}
 function closeCal(){cis.classList.remove('on');cis.setAttribute('aria-hidden','true')}
 document.getElementById('cix').onclick=closeCal;
 async function tryPaste(){try{const t=await navigator.clipboard.readText();if(t&&/\d{1,2}:\d{2}/.test(t))document.getElementById('citx').value=t}catch(x){}}
 document.getElementById('cipaste').onclick=tryPaste;
+document.getElementById('traebtn').onclick=()=>openCal(true);
+document.getElementById('cione').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(x){}
+ if(!t||!parseCal(t).length){const dt=cis.querySelector('.cimas');dt.open=true;const ta=document.getElementById('citx');if(t)ta.value=t;ta.focus();toast('No encuentro citas copiadas. Usa primero el atajo, o pégalas en el cuadro');return}
+ document.getElementById('citx').value=t;document.getElementById('cigo').click()};
 const MESC={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,set:9,oct:10,nov:11,dic:12,jan:1,apr:4,aug:8,dec:12};
 function parseCal(txt){
  const out=[];
