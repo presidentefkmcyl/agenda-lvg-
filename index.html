@@ -395,7 +395,11 @@ body{font-family:Quicksand,Jost,system-ui,sans-serif;font-weight:500}
 .cimas{margin-top:10px}.cimas summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 0}
 .cisep{border:0;border-top:1px dashed var(--line);margin:16px 0 12px}
 /* Pegatinas del mes (v45) */
-.mbar{display:flex;justify-content:flex-end;padding:8px 10px}
+.mbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 10px}
+.mbar .mdh{display:none;flex:1;font-size:13px;color:var(--mute)}#mstkadd{display:none}
+body.mdeco .mbar .mdh{display:block}body.mdeco #mstkadd{display:inline-flex}
+body.mdeco #mstkbtn{background:#e9809c;color:#fff;border-color:#e9809c}body.mdeco #mstkbtn svg{color:#fff}
+body.mdeco .mg{pointer-events:none}body.mdeco .mstk{pointer-events:auto}body.mdeco .month{box-shadow:0 0 0 3px #e9809c}
 .mbar .stkb{min-height:36px;font-size:14px;white-space:nowrap}.mbar .stkb svg{width:20px;height:20px;flex:none}
 .mgw{position:relative}
 .mstk{overflow:visible;z-index:3}
@@ -450,7 +454,7 @@ body.placing .mstk{pointer-events:auto;cursor:copy;background:rgba(201,162,74,.0
  <button class="bk" id="rs">Cargar copia</button>
  <span id="lastbk"></span>
  <button class="bk gold" id="acb">Sincronizar dispositivos</button><span id="sytx"></span>
- <span class="ver">Versión 45</span>
+ <span class="ver">Versión 46</span>
  <input type="file" id="file" accept="application/json,.json" hidden>
  <p class="tip">Todo se guarda en este dispositivo y funciona sin conexión. Con <b>Sincronizar dispositivos</b> entras con tu correo y una contraseña en el móvil y en el iPad, y los cambios pasan solos de uno a otro cuando hay internet. Si prefieres no usar cuenta, para pasar los cambios entre el móvil y el iPad: en uno pulsa <b>Guardar copia en iCloud</b> y elige Guardar en Archivos, iCloud Drive (sustituye la anterior). En el otro pulsa <b>Cargar copia</b> y elige ese archivo: se quedará con lo más reciente de cada día. En <b>Lápiz</b> escribes con el Apple Pencil o con el dedo; para desplazarte usa dos dedos. Para el ciclo, abre el día en que te baja la regla y pulsa <b>Me ha bajado hoy</b>: calcula la ovulación y la próxima regla de forma aproximada. En <b>Teclado</b> también puedes escribir a mano con el Pencil sobre cualquier línea: el iPad lo convierte en texto.</p>
 </footer>
@@ -1077,7 +1081,7 @@ function flip(n){const t=target(n);if(!t)return;const v=main.querySelector('.vie
   if(n>2){if(A&&A.h)reset(view());A=null;return}
   if(t.closest&&t.closest('.tools,.tray,select,.bell,[data-cyc],[data-agua],[data-mood]'))return;
   if(document.body.classList.contains('placing'))return;
-  if(n===1){if(t.closest&&t.closest('.sk'))return;
+  if(n===1){if(t.closest&&t.closest('.sk'))return;if(document.body.classList.contains('mdeco'))return;
    if(S.view==='d'&&pref.mode!=='kb'&&t.closest&&t.closest('.pad'))return;
    if(Date.now()-lastPen<1500)return}
   const p=mid(e.touches);A={n,x:p.x,y:p.y,t:Date.now(),h:false,v:false,dx:0}},{passive:true});
@@ -1143,7 +1147,7 @@ function renderMonth(){
   const dt=new Date(y,m,1-off+i),k=KD(dt),out=dt.getMonth()!==m,w=i%7,hn=hol(dt.getFullYear())[k];
   c+=`<button class="box${out?' out':''}${w>4?' we':''}${hn?' hol':''}${k===tk?' now':''}${has(k,1)?' has':''}${cycMap()[k]==='fe'?' cy-fe':''}" data-k="${k}" aria-label="${dt.getDate()} de ${MES[dt.getMonth()]}"><span class="bn">${dt.getDate()}</span>${ASTRO[k]?`<span class="asm" title="${ASTRO[k]}">${STAR}</span>`:''}${(t=>t&&t!=='fe'?`<span class="cym cy-${t}">${t==='ov'?'':DROP}</span>`:'')(cycMap()[k])}${hn?`<span class="hn">${hn}</span>`:''}<span class="pv">${preview(k)}</span>${inkCount(S.days[k])?PENMARK:''}</button>`;
  }
- main.innerHTML=`<section class="month view"><div class="mbar"><button class="stkb" id="mstkbtn" type="button">${ICON.stk}<span>Pegatinas del mes</span></button></div><div class="mh">${DIA.map(d=>`<span>${cap(d).slice(0,3)}</span>`).join('')}</div><div class="mgw"><div class="mg">${c}</div><div class="stk mstk"></div></div></section>`;
+ main.innerHTML=`<section class="month view"><div class="mbar"><span class="mdh">Modo decorar: los días no se abren. Arrastra las pegatinas o toca «Añadir».</span><button class="stkb" id="mstkadd" type="button">${ICON.stk}<span>Añadir</span></button><button class="stkb" id="mstkbtn" type="button">${ICON.stk}<span>${document.body.classList.contains('mdeco')?'Listo':'Decorar el mes'}</span></button></div><div class="mh">${DIA.map(d=>`<span>${cap(d).slice(0,3)}</span>`).join('')}</div><div class="mgw"><div class="mg">${c}</div><div class="stk mstk"></div></div></section>`;
  requestAnimationFrame(renderMStk);
 }
 function renderDay(){
@@ -1684,6 +1688,7 @@ function renderMStk(){
  L.querySelectorAll('textarea[data-mpi]').forEach(t=>{const it=list[+t.dataset.mpi];t.value=it&&it.txt||'';t.dataset.font=it&&it.f||'caveat'});
 }
 function mSave(){saveDay(mKey())}
+function setDeco(on){document.body.classList.toggle('mdeco',!!on);const b=main.querySelector('#mstkbtn span');if(b)b.textContent=on?'Listo':'Decorar el mes';if(!on){mSel=null;S.placing=null;document.body.classList.remove('placing');renderMStk()}}
 main.addEventListener('input',e=>{const t=e.target;if(S.view!=='m'||!t.dataset||t.dataset.mpi===undefined)return;const d=dd(mKey()),it=(d.mk||[])[+t.dataset.mpi];if(it){it.txt=t.value;mSave()}});
 main.addEventListener('pointerdown',e=>{
  if(S.view!=='m')return;const L=main.querySelector('.mstk');if(!L)return;
@@ -1710,7 +1715,9 @@ main.addEventListener('pointerdown',e=>{
 },true);
 main.addEventListener('click',e=>{if(S.view!=='m')return;
  if(Date.now()-mJust<700){e.stopPropagation();e.preventDefault();return}
- if(e.target.closest('#mstkbtn')){mSel=null;openTray();return}
+ if(e.target.closest('#mstkbtn')){mSel=null;const on=!document.body.classList.contains('mdeco');setDeco(on);if(on&&!mList().length)openTray();return}
+ if(e.target.closest('#mstkadd')){mSel=null;setDeco(true);openTray();return}
+ if(document.body.classList.contains('mdeco')&&e.target.closest('.mg')){e.stopPropagation();e.preventDefault();return}
  const del=e.target.closest('.mstk .sk .del');if(del){const i=+del.closest('.sk').dataset.mi,d=dd(mKey());if(d.mk){d.mk.splice(i,1);if(!d.mk.length)delete d.mk}mSel=null;renderMStk();mSave();return}
  if(e.target.closest('.mstk .sk'))e.stopPropagation()},true);
 addEventListener('resize',()=>{if(S.view==='m')renderMStk()});
@@ -1772,7 +1779,7 @@ main.addEventListener('click',e=>{
  const i=+del.closest('.sk').dataset.si,d=dd(S.d);if(!d.k)return;d.k.splice(i,1);S.sel=null;renderStk();stkSave();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.placing){S.placing=null;document.body.classList.remove('placing')}closeTray()}});
-window.addEventListener('hashchange',()=>{S.placing=null;S.sel=null;mSel=null;document.body.classList.remove('placing');closeTray()});
+window.addEventListener('hashchange',()=>{S.placing=null;S.sel=null;mSel=null;if(!/^#m-/.test(location.hash))document.body.classList.remove('mdeco');document.body.classList.remove('placing');closeTray()});
 
 /* ---------- sincronizar entre dispositivos (Supabase) ---------- */
 const SYNC=(()=>{
